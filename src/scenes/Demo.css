@@ -171,3 +171,8 @@ main.demo {
 .speech .small .stamp { margin: 0 .25rem; }
 /* On wide screens the scene runs behind the settings strip; the score boxes already sit below it. */
 @media (min-width: 56rem) and (min-aspect-ratio: 11/10) { #root main.demo[data-step] { padding-top: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .countdown > div > div { transition: width .18s linear, background-color .2s; }
+  .countdown[data-low="true"] span { animation: punch .24s ease-out; }
+}

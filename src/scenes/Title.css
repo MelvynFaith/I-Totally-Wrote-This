@@ -100,3 +100,14 @@ main.title {
   .desk-walker { animation: cross-desk 10.4s steps(174) infinite alternate; }
 }
 @keyframes cross-desk { to { transform: translateX(174px); } }
+
+.lamp-dust rect { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .lamp-dust rect { animation: drift 5s steps(16) infinite; }
+  .lamp-dust rect:nth-child(even) { animation-duration: 7s; }
+}
+@keyframes drift {
+  0%, 100% { opacity: 0; }
+  40% { opacity: .65; transform: translate(3px, -7px); }
+  100% { transform: translate(-1px, -16px); }
+}

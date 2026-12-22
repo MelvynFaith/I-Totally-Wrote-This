@@ -77,11 +77,11 @@ label { display: block; font-weight: 600; }
 
 .meter { min-width: min(20rem, 100%); }
 .track { height: 1rem; background: #08070d; border: 2px solid var(--edge); border-radius: 4px; overflow: hidden; }
-.fill { height: 100%; }
+.fill { height: 100%; width: var(--to); position: relative; }
 .fill.low { background: var(--good); }
 .fill.mid { background: var(--accent); }
 .fill.high { background: var(--bad); }
-.fill.moving { animation: swing .32s .38s cubic-bezier(.2,.8,.2,1) backwards; }
+.meter-sparks { display: none; }
 @keyframes swing { from { width: var(--from); } }
 .choices { display: grid; gap: 0.75rem; }
 .choices button { text-align: left; }
@@ -119,7 +119,7 @@ blockquote { margin: 0.5rem 0; padding-left: 0.75rem; border-left: 4px solid var
   60% { transform: scale(1) translateX(5px); opacity: 1; }
   80% { transform: translateX(-3px); }
 }
-@media (prefers-reduced-motion: reduce) { .slam, .fill.moving { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .slam { animation: none; } }
 
 /* Classroom and report */
 body { background: radial-gradient(ellipse at top, #27243f, transparent 52rem); min-height: 100vh; }
@@ -219,15 +219,38 @@ footer { padding: 1rem 0; }
   .verdict .line.marked { animation: underline .26s .34s ease-out backwards; }
   .verdict .lecturer { animation: enter .16s .43s backwards; }
   [data-impact="caught"] .caught { animation: hit .32s .59s backwards; }
-  .demo .swing .track { animation: punch .2s .38s; transform-origin: left; }
+  /* Movement begins after the evidence lands. Sparks hit at the final value. */
+  .meter[data-motion] .fill { animation: swing .32s .38s cubic-bezier(.22,.7,.35,1) backwards; }
+  .meter[data-motion] .track { animation: punch .18s .62s; }
+  .meter[data-motion="down"] .track::before {
+    content: ""; position: absolute; inset: 0 auto 0 0;
+    width: var(--to); background: var(--good); opacity: .35;
+    animation: swing .28s .51s ease-out backwards;
+  }
+  .meter[data-motion] .fill::after {
+    content: ""; position: absolute; inset: 0 0 0 auto; width: min(4px, 100%);
+    background: white; opacity: 0; animation: edge-light .42s .38s;
+  }
+  .meter-sparks {
+    display: block; pointer-events: none; position: absolute;
+    left: clamp(6px, var(--to), 100% - 6px); bottom: .55rem;
+  }
+  .meter-sparks i {
+    position: absolute; width: 4px; height: 4px; opacity: 0;
+    background: var(--impact, var(--accent)); rotate: var(--angle);
+    animation: spark .34s .67s cubic-bezier(.12,.62,.35,1);
+  }
+  .meter-sparks i:nth-child(even) { width: 7px; height: 3px; background: #fff4ce; --distance: 16px; }
   .verdict .finding { animation: hit .32s .16s backwards; }
   [data-impact] { --impact: var(--bad); --beat: .26s; --kick: 4px; }
   [data-impact="caught"] { --beat: .69s; --kick: 7px; }
   [data-impact="change"] { --beat: .1s; --kick: 3px; }
   [data-impact="win"] { --impact: var(--good); }
-  [data-impact]:not([data-impact="win"]) {
-    animation: shake .21s var(--beat) linear;
+  .demo[data-impact="miss"], .demo[data-impact="caught"] {
+    animation: shake .18s var(--beat) steps(2);
   }
+  /* The 3 AM dialog is in the browser's top layer, above the night scene. */
+  .takeover[open] { animation: shake .18s .45s steps(2); }
   .desk, .badge, .banner { position: relative; }
   .desk { overflow: hidden; }
   [data-impact] .desk::after, [data-impact="change"] .banner::after {
@@ -259,12 +282,17 @@ footer { padding: 1rem 0; }
 }
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
 @keyframes shake {
-  0%, 30% { translate: 0 0; }
-  31% { translate: var(--kick) -2px; }
-  48% { translate: calc(-1 * var(--kick)) 2px; }
-  63% { translate: 3px -1px; }
-  80% { translate: -2px 1px; }
-  100% { translate: 0 0; }
+  0%, 100% { translate: 0 0; }
+  15% { translate: var(--kick) -2px; }
+  35% { translate: calc(-.8 * var(--kick)) 2px; }
+  56% { translate: calc(.5 * var(--kick)) -1px; }
+  78% { translate: calc(-.25 * var(--kick)) 0; }
+}
+@keyframes edge-light { 0%, 75% { opacity: .95; } 100% { opacity: 0; } }
+@keyframes spark {
+  0% { opacity: 1; transform: translateX(2px); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(var(--distance, 25px)) scale(.5); }
 }
 @keyframes impact-frame { from { opacity: .38; } to { opacity: 0; } }
 @keyframes scatter {
