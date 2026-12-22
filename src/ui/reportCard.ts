@@ -1,4 +1,5 @@
-import { MAX_POINTS, METER_MAX } from "../../shared/balance.js";
+import { METER_MAX } from "../../shared/balance.js";
+import { GRADE_NOTES } from "../../shared/lines.js";
 import type { Finding } from "../../shared/types.js";
 import { badges } from "../art/GradeBadge.js";
 import { INK } from "../art/pixels.js";
@@ -31,7 +32,7 @@ export function drawReportCard(state: RunState): HTMLCanvasElement {
     c.fillText(value, x, y, maxWidth);
   };
   const letter = grade(state.turns);
-  const { points, meter, caught } = tally(state.turns);
+  const { meter, caught } = tally(state.turns);
   const share = wroteShare(state.turns);
   const ending = outcome(state.turns);
 
@@ -44,7 +45,7 @@ export function drawReportCard(state: RunState): HTMLCanvasElement {
   if (letter) for (const [ink, x, y, w, h] of badges[letter]) box(INK[ink], 60 + x * pixel, 140 + y * pixel, w * pixel, h * pixel);
   const left = letter ? 460 : 60;
   text(letter ? `GRADE ${letter}` : "UNGRADED", left, 215, 84);
-  text(letter ? `${points} of ${MAX_POINTS} points` : "Too much in dispute", left, 262, 30, INK.mist);
+  text(`“${GRADE_NOTES[letter ?? "ungraded"]}”`, left, 262, 22, INK.mist, 370);
   if (ending) text(OUTCOMES[ending].title, left, 318, 38, INK.glow);
 
   if (share !== null) {

@@ -4,6 +4,7 @@ import { FINDING_NAMES } from "../../shared/lines.js";
 import { PERSONAS } from "../../shared/personas.js";
 import type { Persona } from "../../shared/types.js";
 import { OUTCOMES } from "../core/outcome.js";
+import { shareOf } from "../core/share.js";
 import { loadRecords } from "../records.js";
 import { MODES, type Mode, type Settings as Choice } from "../settings.js";
 import "./Settings.css";
@@ -152,7 +153,7 @@ export function Settings({ settings, onChange, onOpen, onQuit }: Props) {
         </fieldset>
         <h3>Your record</h3>
         <p>
-          {records.best ? `Best: Grade ${records.best.grade}, ${records.best.points} points.` : "No graded run yet."} Special
+          {records.best ? `Best: Grade ${records.best.grade}, ${shareOf(records.best.points)}%.` : "No graded run yet."} Special
           endings found: {records.endings.length} of {Object.keys(OUTCOMES).length}.
         </p>
         {records.endings.length > 0 && <p>{records.endings.map((id) => OUTCOMES[id].title).join(" · ")}</p>}

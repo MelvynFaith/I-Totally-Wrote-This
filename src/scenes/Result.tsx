@@ -1,12 +1,12 @@
 import { Scorecard, verdictText } from "../ui/Scorecard.js";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { changedCode } from "../../shared/change.js";
 import { CLOWN_APOLOGY, FINDING_NAMES, GRADE_NOTES } from "../../shared/lines.js";
 import deskClown from "../art/assets/DeskClown.png";
 import { GradeBadge } from "../art/GradeBadge.js";
-import { challengeText } from "../core/challenge.js";
+import { challengeLink, challengeText } from "../core/challenge.js";
 import { OUTCOMES, outcome } from "../core/outcome.js";
-import { splitLine, wroteShare } from "../core/share.js";
+import { shareOf, splitLine, wroteShare } from "../core/share.js";
 import { addRun } from "../core/records.js";
 import type { RunState } from "../core/reducer.js";
 import { codeLink, copyText, grade, headline, studyList, tally } from "../core/result.js";
@@ -18,8 +18,8 @@ import { saveReportCard } from "../ui/reportCard.js";
 import { CodeView } from "../ui/CodeView.js";
 import "./Result.css";
 
-type CopyKind = "study" | "verdict" | "battle";
-const COPY_NAMES: Record<CopyKind, string> = { study: "Study list", verdict: "Verdict", battle: "Larp Battle" };
+type CopyKind = "study" | "verdict" | "battle" | "link";
+const COPY_NAMES: Record<CopyKind, string> = { study: "Study list", verdict: "Verdict", battle: "Larp Battle", link: "Link" };
 
 export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: () => void; onTitle: () => void }) {
   useNoRun();
@@ -33,7 +33,8 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
   const first = top ? Math.min(...top.turn.lines) : 0;
   const last = top ? Math.max(...top.turn.lines) : 0;
   const letter = grade(turns);
-  const { points, meter, caught } = tally(turns);
+  const { meter, caught } = tally(turns);
+  const battle = useRef<HTMLDialogElement>(null);
   const share = wroteShare(turns);
   const study = studyList(state);
   const lied = card(state.wrongCard);
@@ -54,6 +55,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
     const text =
       kind === "study" ? copyText(state)
       : kind === "verdict" ? verdictText(state)
+      : kind === "link" ? challengeLink(project)
       : `${verdictText(state)}\n\n${challengeText(project)}`;
     try {
       await navigator.clipboard.writeText(text);
@@ -66,7 +68,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
   const feedback = (kind: CopyKind) => (
     <span role="status">
       {copy?.kind === kind && (copy.fallback
-        ? <textarea readOnly rows={{ study: 8, verdict: 3, battle: 6 }[kind]} autoFocus onFocus={e => e.target.select()}
+        ? <textarea readOnly rows={{ study: 8, verdict: 3, battle: 6, link: 1 }[kind]} autoFocus onFocus={e => e.target.select()}
             value={copy.fallback} aria-label={COPY_NAMES[kind]} />
         : "Copied.")}
     </span>
@@ -83,7 +85,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
               <Burst />
             </div>
             <h1 className="grade">
-              Grade {letter} <span className="small">{points} of 90 points</span>
+              Grade {letter}
             </h1>
           </div>
         ) : (
@@ -121,21 +123,39 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
       <div className="row verdict-actions">
         <button onClick={onAgain}>Play again</button>
         <button className="quiet" onClick={() => copyToClipboard("verdict")}>Copy verdict</button>
-        <button className="quiet" onClick={() => copyToClipboard("battle")}>Larp Battle</button>
+        <button className="quiet" onClick={() => battle.current?.showModal()}>Larp Battle</button>
         <button className="quiet" onClick={() => saveReportCard(state).then(() => setImageFailed(false), () => setImageFailed(true))}>
           Save image
         </button>
         {feedback("verdict")}
-        {feedback("battle")}
         {imageFailed && <span role="alert">Your browser could not make the image.</span>}
         <small>Scores only. No code or answers.</small>
         {records.best && (
           <small>
-            {newBest ? "New personal best" : "Your best"}: Grade {records.best.grade}, {records.best.points} points. Special endings
+            {newBest ? "New personal best" : "Your best"}: Grade {records.best.grade}, {shareOf(records.best.points)}%. Special endings
             found: {records.endings.length} of {Object.keys(OUTCOMES).length}.
           </small>
         )}
       </div>
+
+      <dialog ref={battle} className="settings" aria-labelledby="battle-title" onClose={() => setCopy(null)}>
+        <h2 id="battle-title">Larp Battle</h2>
+        <p>
+          Send this link to a friend.{" "}
+          {project.sample ? "They defend our project, like you did." : <>They defend the same repo, <strong>{project.name}</strong>.</>}{" "}
+          The higher percentage wins.
+        </p>
+        <input readOnly value={challengeLink(project)} aria-label="Challenge link" onFocus={(e) => e.target.select()} />
+        <div className="row">
+          <button autoFocus onClick={() => copyToClipboard("link")}>Copy link</button>
+          <button className="quiet" onClick={() => copyToClipboard("battle")}>Copy link and my result</button>
+          {feedback("link")}
+          {feedback("battle")}
+        </div>
+        <div className="row foot">
+          <button className="quiet" onClick={() => battle.current?.close()}>Close</button>
+        </div>
+      </dialog>
 
       <section>
         <h2>Study list: read these next</h2>

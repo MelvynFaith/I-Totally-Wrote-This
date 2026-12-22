@@ -1,4 +1,4 @@
-import { MAX_POINTS, METER_MAX } from "../../shared/balance.js";
+import { METER_MAX } from "../../shared/balance.js";
 import { FINDING_NAMES } from "../../shared/lines.js";
 import type { Finding } from "../../shared/types.js";
 import type { RunState } from "../core/reducer.js";
@@ -15,13 +15,13 @@ export function rounds({ order, turns }: RunState) {
 }
 
 export function verdictText(state: RunState) {
-  const { points, meter, caught } = tally(state.turns);
+  const { meter, caught } = tally(state.turns);
   const letter = grade(state.turns);
   const share = wroteShare(state.turns);
   const marksLine = rounds(state).map(t => !t || t.disputed ? "➖" : marks[t.finding]).join("");
   return [
     "I Totally Wrote This",
-    marksLine + (letter ? `  Grade ${letter} · ${points}/${MAX_POINTS}` : "  Ungraded"),
+    marksLine + (letter ? `  Grade ${letter}` : "  Ungraded"),
     `LARP ${meter}/${METER_MAX}${caught ? " · CAUGHT" : ""}`,
     ...(share === null ? [] : [`Lecturer's verdict: you wrote ${share}% of this.`, splitLine(share)]),
   ].join("\n");
