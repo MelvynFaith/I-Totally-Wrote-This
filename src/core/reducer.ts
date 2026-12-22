@@ -10,7 +10,8 @@ export interface Turn {
   cardId: string;
   answers: string[];
   claim: string;
-  line: number;
+  /** Lines of the card that settle it. */
+  lines: number[];
   reply: string;
   finding: Finding;
   confidence: Confidence | null;
@@ -22,7 +23,7 @@ export interface Draft {
   pressed: boolean;
   corrected: boolean;
   press: string | null;
-  pending: { claim: string; line: number; reply: string; finding: Finding } | null;
+  pending: { claim: string; lines: number[]; reply: string; finding: Finding } | null;
 }
 
 export interface LogEntry {

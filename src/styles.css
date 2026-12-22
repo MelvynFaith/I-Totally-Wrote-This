@@ -8,6 +8,7 @@
   --accent: #ffcf5c;
   --bad: #ff7a7a;
   --good: #7fe0a0;
+  font-variant-ligatures: none;
   --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
   font: 16px/1.5 system-ui, sans-serif;
   background: var(--bg);

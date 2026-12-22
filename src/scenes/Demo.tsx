@@ -136,7 +136,7 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
               </div>
               <div>
                 <p className="small">Your code says</p>
-                <CodeView path={card.path} start={card.start} code={currentCode(state, card)} highlight={[turn.line]} />
+                <CodeView path={card.path} start={card.start} code={currentCode(state, card)} highlight={turn.lines} />
               </div>
             </div>
             <Lecturer>

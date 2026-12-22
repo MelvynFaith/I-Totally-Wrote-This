@@ -13,6 +13,9 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
   const top = headline(turns);
   const topCard = top && card(top.turn.cardId);
   const topChanged = !!topCard && changed?.cardId === topCard.id;
+  // The smallest block of the card that holds every line that settled it.
+  const first = top ? Math.min(...top.turn.lines) : 0;
+  const last = top ? Math.max(...top.turn.lines) : 0;
   const letter = grade(turns);
   const { points, meter, caught } = tally(turns);
   const study = studyList(state);
@@ -40,9 +43,9 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
             {topChanged && <p className="small">The line as it was after the 3 AM change:</p>}
             <CodeView
               path={topCard.path}
-              start={top.turn.line}
-              code={[(topChanged ? changedCode(topCard) : topCard.code)[top.turn.line - topCard.start]!]}
-              highlight={[top.turn.line]}
+              start={first}
+              code={(topChanged ? changedCode(topCard) : topCard.code).slice(first - topCard.start, last - topCard.start + 1)}
+              highlight={top.turn.lines}
             />
           </>
         )}

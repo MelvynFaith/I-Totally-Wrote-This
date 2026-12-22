@@ -1,4 +1,4 @@
-import type { Dispatch } from "react";
+import { useEffect, useRef, type Dispatch } from "react";
 import { ASK_COST, CHANGE_AT, READ_COST } from "../../shared/balance.js";
 import { changedCode } from "../../shared/change.js";
 import { changeMessage, CLOWN_WARNING } from "../../shared/lines.js";
@@ -13,6 +13,12 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
   const { cards, changed, log, open, minute } = state;
   const card = (id: string) => cards.find((c) => c.id === id)!;
   const openCard = open && card(open.cardId);
+  const code = useRef<HTMLElement>(null);
+
+  // On a phone the code opens below all four cards.
+  useEffect(() => {
+    if (open) code.current?.scrollIntoView({ block: "nearest" });
+  }, [open]);
 
   const messages = log
     .map((entry, i) => ({ entry, i }))
@@ -70,7 +76,7 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
       </ul>
 
       {open && openCard && (
-        <section aria-label={`Code for ${openCard.title}`}>
+        <section ref={code} aria-label={`Code for ${openCard.title}`}>
           <h2>{openCard.title}</h2>
           <CodeView
             path={openCard.path}

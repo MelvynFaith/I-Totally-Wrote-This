@@ -16,8 +16,8 @@ export const currentCode = (state: RunState, card: Card) => (isChanged(state, ca
 export const currentAnswer = (state: RunState, card: Card) =>
   isChanged(state, card) ? card.change!.newAnswer : card.answer;
 
-const evidenceLine = (state: RunState, card: Card) =>
-  isChanged(state, card) ? card.change!.line : (card.keyLines[0] ?? card.start);
+/** Without a reading to name a line: the changed line, or all the key lines. */
+const evidenceLines = (state: RunState, card: Card) => (isChanged(state, card) ? [card.change!.line] : card.keyLines);
 
 export function judgeRequest(state: RunState, text: string): JudgeRequest {
   const card = currentCard(state);
@@ -76,17 +76,18 @@ export function readingArrived(state: RunState, reading: Reading): RunState {
   if (bad) return readingFailed(state);
 
   const next = { ...state, failures: 0 };
-  const { match, claim, reply, codeLine: line } = reading;
+  const { match, claim, reply, codeLine } = reading;
+  const lines = [codeLine];
   if (match === "vague" || match === "partial") {
     if (!state.draft.pressed) {
       return { ...next, step: "pressed", draft: { ...state.draft, pressed: true, press: reading.press || PRESS_LINE } };
     }
     if (match === "vague") {
-      return record(next, { claim, line, reply: reply || REPLY_LINES.dodged, finding: "dodged", confidence: null });
+      return record(next, { claim, lines, reply: reply || REPLY_LINES.dodged, finding: "dodged", confidence: null });
     }
   }
   const finding = match === "partial" ? "half" : findingFor(state, card, match);
-  const pending = { claim, line, finding, reply: reply || REPLY_LINES[finding] };
+  const pending = { claim, lines, finding, reply: reply || REPLY_LINES[finding] };
   return { ...next, step: "gamble", draft: { ...state.draft, pending } };
 }
 
@@ -102,7 +103,7 @@ export function choose(state: RunState, choice: string): RunState {
           ? "clown"
           : "other";
   const finding = findingFor(state, card, match);
-  const pending = { claim: choice, line: evidenceLine(state, card), finding, reply: REPLY_LINES[finding] };
+  const pending = { claim: choice, lines: evidenceLines(state, card), finding, reply: REPLY_LINES[finding] };
   return { ...state, step: "gamble", draft: { ...state.draft, answers: [...state.draft.answers, choice], pending } };
 }
 
@@ -118,7 +119,7 @@ export function gamble(state: RunState, confidence: Confidence): RunState {
 
 export function dontKnow(state: RunState): RunState {
   const card = currentCard(state);
-  const turn = { claim: "I don't know", line: evidenceLine(state, card), reply: REPLY_LINES.gap };
+  const turn = { claim: "I don't know", lines: evidenceLines(state, card), reply: REPLY_LINES.gap };
   return record(state, { ...turn, finding: "gap", confidence: null }, [...state.draft.answers, "I don't know"]);
 }
 

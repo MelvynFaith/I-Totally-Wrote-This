@@ -15,7 +15,8 @@ export function Meter({ value, caught }: { value: number; caught: boolean }) {
     <div className="meter">
       <label>
         LARP meter {value}/{METER_MAX}
-        <meter min={0} max={METER_MAX} value={value} />
+        {/* Higher is worse, so the bar turns from green to red. */}
+        <meter min={0} max={METER_MAX} low={40} high={70} optimum={0} value={value} />
       </label>
       {caught && <span className="stamp">CAUGHT</span>}
     </div>

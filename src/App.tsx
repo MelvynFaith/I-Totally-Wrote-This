@@ -24,7 +24,9 @@ function Game() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [playing]);
-  useEffect(() => window.scrollTo(0, 0), [state.scene]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [state.scene]);
 
   const playSample = () =>
     dispatch({ type: "LOAD_SAMPLE", runId: ++run.current, seed: newSeed(), project: SAMPLE_PROJECT, cards: SAMPLE_CARDS });
