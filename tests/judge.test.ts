@@ -88,6 +88,15 @@ test("the player never sees our names for the answers", () => {
   }
 });
 
+test("an unfinished answer gets no reply before the press, only after it", () => {
+  const reply = "The code returns 413.";
+  for (const match of ["vague", "partial"]) {
+    const raw = { ...reading, match, reply, press: "Which status?" };
+    expect(checkReading(raw, request)).toMatchObject({ reply: "", press: "Which status?" });
+    expect(checkReading(raw, { ...request, earlier: "it handles it" })?.reply).toBe(reply);
+  }
+});
+
 test("a wrong answer is never praised", () => {
   const both = { ...request, clownAnswer: "$50" };
   const reply = "Correct. It is free.";
