@@ -1,7 +1,7 @@
 import { Scorecard, verdictText } from "../ui/Scorecard.js";
 import { useEffect, useState } from "react";
 import { changedCode } from "../../shared/change.js";
-import { CLOWN_APOLOGY, FINDING_NAMES } from "../../shared/lines.js";
+import { CLOWN_APOLOGY, FINDING_NAMES, GRADE_NOTES } from "../../shared/lines.js";
 import deskClown from "../art/assets/DeskClown.png";
 import { GradeBadge } from "../art/GradeBadge.js";
 import { challengeText } from "../core/challenge.js";
@@ -11,6 +11,7 @@ import { addRun } from "../core/records.js";
 import type { RunState } from "../core/reducer.js";
 import { codeLink, copyText, grade, headline, studyList, tally } from "../core/result.js";
 import { loadRecords, saveRecords } from "../records.js";
+import { useNoRun } from "../tabTitle.js";
 import { Burst } from "../ui/Burst.js";
 import { Meter } from "../ui/bits.js";
 import { saveReportCard } from "../ui/reportCard.js";
@@ -21,6 +22,7 @@ type CopyKind = "study" | "verdict" | "battle";
 const COPY_NAMES: Record<CopyKind, string> = { study: "Study list", verdict: "Verdict", battle: "Larp Battle" };
 
 export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: () => void; onTitle: () => void }) {
+  useNoRun();
   const { cards, turns, changed, coldAnswer } = state;
   const project = state.project!;
   const card = (id: string) => cards.find((c) => c.id === id)!;
@@ -87,6 +89,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
         ) : (
           <h1>Too much in dispute to grade.</h1>
         )}
+        <p className="grade-note">“{GRADE_NOTES[letter ?? "ungraded"]}”</p>
         {share !== null && (
           <p className="wrote">
             Lecturer's verdict: you wrote <b>{share}%</b> of this.
@@ -135,7 +138,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
       </div>
 
       <section>
-        <h2>Study list: what you really didn't know</h2>
+        <h2>Study list: read these next</h2>
         {study.length === 0 && <p>Nothing on the list. You knew all of it.</p>}
         {study.map(({ card: c, turn }) => (
           <article key={c.id} className="card">

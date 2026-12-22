@@ -2,9 +2,12 @@ import { useState } from "react";
 import { StudyRoom } from "../art/StudyRoom.js";
 import { TitleArt } from "../art/TitleArt.js";
 import { challengedRepo } from "../core/challenge.js";
+import { useNoRun } from "../tabTitle.js";
 import "./Title.css";
+import "./TitleFooter.css";
 
 export function Title({ onSample, onRepo }: { onSample: () => void; onRepo: (url: string) => void }) {
+  useNoRun();
   const [challenge] = useState(() => challengedRepo(window.location.search));
   const [url, setUrl] = useState(challenge ? `github.com/${challenge}` : "");
   const [custom, setCustom] = useState(challenge !== null);
@@ -37,6 +40,7 @@ export function Title({ onSample, onRepo }: { onSample: () => void; onRepo: (url
           <button type="button" className="quiet" onClick={() => setCustom(false)}>Back</button>
         </form>
       )}
+      <p className="made-by">Made by two students and, yes, some AI.</p>
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import type { ApiErrorCode, Finding } from "./types.js";
+import type { ApiErrorCode, Finding, Grade } from "./types.js";
 
 export const PRESS_LINE = "And what in your code makes that happen?";
 
@@ -63,6 +63,28 @@ export const EXCUSES: [excuse: string, reply: string][] = [
 
 const bare = (text: string) => text.trim().toLowerCase().replace(/\.$/, "");
 
-/** A typed answer that matches an excuse gets that excuse's reply. */
+/** Replies to words in a typed answer. Whole words only, and the first match wins. */
+const HEARD: [pattern: RegExp, reply: string][] = [
+  [/\b(no|nope)\b/i, "Refreshing. Sit down anyway."],
+  [/\b(yes|yeah|yep)\b/i, "We will see."],
+  [/\b(chatgpt|claude|copilot|cursor|gemini|ai)\b/i, "And where is it now?"],
+  [/\b(idk|i don['’]?t know)\b/i, "That is at least an answer."],
+  [/\bvibe([- ]?coded)?\b/i, "I can feel that."],
+  [/\bhelp\b/i, "That is what the night is for."],
+];
+
+/** A typed answer that matches an excuse gets that excuse's reply, before any single word is heard. */
 export const excuseReply = (answer: string) =>
-  EXCUSES.find(([excuse]) => bare(excuse) === bare(answer))?.[1] ?? "Good. Explain it.";
+  EXCUSES.find(([excuse]) => bare(excuse) === bare(answer))?.[1] ??
+  HEARD.find(([pattern]) => pattern.test(answer))?.[1] ??
+  "Good. Explain it.";
+
+/** What the lecturer adds under the grade: about the defence, never about the person. */
+export const GRADE_NOTES: Record<Grade | "ungraded", string> = {
+  A: "I have no notes. I dislike that.",
+  B: "Close. Suspiciously close.",
+  C: "You have met your code. Briefly.",
+  D: "Your code and you should talk.",
+  E: "The code passed. You did not.",
+  ungraded: "We will let the lawyers grade this.",
+};
