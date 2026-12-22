@@ -169,3 +169,5 @@ main.demo {
 .countdown[data-low="true"] > div > div { background: var(--bad); }
 .demo .lecturer > p.nudge { font-size: .9375rem; color: var(--dim); }
 .speech .small .stamp { margin: 0 .25rem; }
+/* On wide screens the scene runs behind the settings strip; the score boxes already sit below it. */
+@media (min-width: 56rem) and (min-aspect-ratio: 11/10) { #root main.demo { padding-top: 0; } }
