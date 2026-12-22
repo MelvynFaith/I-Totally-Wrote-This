@@ -1,0 +1,48 @@
+.study-time {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-top: 1rem;
+  background: var(--bg);
+  padding: .65rem .75rem;
+  box-shadow: 0 4px #08070d;
+  border: 2px solid var(--edge);
+  font: bold .9rem var(--mono);
+}
+.time-labels, .time-slots { display: flex; align-items: center; justify-content: space-between; }
+.time-labels strong { color: var(--accent); }
+.time-labels span:first-of-type { color: var(--dim); }
+.study-time[data-low="true"] [role="status"], .time-labels .spent:first-of-type { color: var(--bad); }
+.time-slots { margin-top: .5rem; gap: 3px; }
+.time-slots i { flex: 1; height: .75rem; background: var(--accent); box-shadow: inset 0 -3px #b0702f; }
+.time-slots i:nth-child(4n + 5) { margin-left: .3rem; }
+.time-slots .empty { background: var(--edge); box-shadow: none; }
+.time-slots .pending { background: repeating-linear-gradient(-45deg,#932c40 0 4px,var(--bad) 4px 8px); box-shadow: none; }
+.night :is(section,.message,button) { scroll-margin-top: 5rem; }
+.night .cards button span { white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .time-slots .empty { animation: spend-slot .38s ease-out; }
+  .time-labels .spent { animation: spend-cost .34s ease-out; }
+}
+@keyframes spend-slot {
+  from { background: var(--bad); }
+  45% { background: var(--bad); transform: scaleY(.1); }
+}
+@keyframes spend-cost {
+  from { transform: translateY(.4rem) scale(1.2); }
+}
+@media (max-width: 47.99rem) {
+  .night .study-time { padding: .55rem; font-size: .8rem; }
+  .night .cards { gap: .75rem; }
+  .night .cards .card { padding: .8rem; }
+  .night .cards p { margin: .25rem 0; }
+  .night .cards .row { flex-wrap: nowrap; gap: .5rem; }
+  .night .cards button { font-size: .85rem; padding: .45rem .2rem; }
+  .night .cards button span { display: block; font: .78rem/1.5 var(--mono); }
+}
+.night .reply { align-items: flex-start; margin-top: 1rem; }
+.night .reply .clown { margin: 0; width: 2.5rem; }
+.night .reply .speech { margin: 0; padding: .65rem; border-color: var(--accent); }
+.night .reply .small { color: var(--accent); margin-bottom: .35rem; }
+.night summary { padding: .75rem 0; color: var(--dim); cursor: pointer; font-weight: 650; }
+.night summary:hover { color: var(--text); }

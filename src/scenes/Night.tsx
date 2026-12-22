@@ -1,6 +1,6 @@
 import book from "../art/assets/read.png";
 import ask from "../art/assets/ask.png";
-import { useEffect, useRef, type Dispatch } from "react";
+import { useEffect, useRef, useState, type Dispatch } from "react";
 import { ASK_COST, CHANGE_AT, NIGHT_MINUTES, READ_COST } from "../../shared/balance.js";
 import { changedCode } from "../../shared/change.js";
 import { changeMessage, CLOWN_WARNING } from "../../shared/lines.js";
@@ -10,11 +10,22 @@ import { fits, reads } from "../core/night.js";
 import type { Event, RunState } from "../core/reducer.js";
 import { CodeView } from "../ui/CodeView.js";
 
+import "./Night.css";
+
 /** Minute 0 is 1 AM. */
 const clock = (minute: number) => `${1 + Math.floor(minute / 60)}:${String(minute % 60).padStart(2, "0")} AM`;
 
 export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch<Event> }) {
   const { cards, changed, log, open, minute } = state;
+  const left = NIGHT_MINUTES - minute;
+  const [intent, setIntent] = useState<{ minute: number; cost: number }>();
+  const preview = intent?.minute === minute ? intent.cost : 0;
+  const showCost = (cost: number) => ({
+    onMouseEnter: () => setIntent(left >= cost ? { minute, cost } : undefined),
+    onMouseLeave: () => setIntent(undefined),
+    onFocus: () => setIntent({ minute, cost }),
+    onBlur: () => setIntent(undefined),
+  });
   const card = (id: string) => cards.find((c) => c.id === id)!;
   const openCard = open && card(open.cardId);
   const code = useRef<HTMLElement>(null);
@@ -22,6 +33,8 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
   const alert = useRef<HTMLDivElement>(null);
   const latest = useRef<HTMLDivElement>(null);
   const last = log.at(-1);
+  const cost = last?.action === "read" ? READ_COST : ASK_COST;
+  const justSpent = last && last.minute + cost === minute;
   useEffect(() => {
     // The change takes priority even if reading a snippet triggered it.
     if (changed && changed.minute === minute) alert.current?.scrollIntoView({ block: "center" });
@@ -47,17 +60,34 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
     messages.splice(at, 0, { key: "change", minute: changed.minute, about: title, text: changeMessage(title) });
   }
 
+  const reply = last?.action === "ask" ? messages.find(m => m.key === `ask-${log.length - 1}`) : null;
+
   return (
     <main className="night" data-impact={changed && minute === changed.minute ? "change" : undefined}>
       <header className="wake">
         <BedroomNight hour={minute >= NIGHT_MINUTES ? 5 : changed ? 3 : 1} />
         <div>
-          <h1>{clock(minute)}</h1>
+          <h1>{left ? "One night left" : "Demo time"}</h1>
           <p>The demo is at 5 AM. Time moves only when you act.</p>
-          <progress aria-label="Study time left" value={NIGHT_MINUTES - minute} max={NIGHT_MINUTES} />
-          <strong>{NIGHT_MINUTES - minute} min left</strong>
+          <strong>OpenClown wrote your code. {CLOWN_WARNING}</strong>
         </div>
       </header>
+      <div className="study-time" data-low={left <= READ_COST}>
+        <div className="time-labels">
+          <strong>{clock(minute)}</strong>
+          <span key={minute} className={justSpent && !preview ? "spent" : undefined}>
+            {preview ? `→ ${clock(minute + preview)}` : justSpent ? `−${cost} min` : "Demo 5 AM"}
+          </span>
+          <span role="status">{left ? `${left} min left` : "Time’s up"}</span>
+        </div>
+        <div className="time-slots" role="meter" aria-label="Study time left" aria-valuemin={0}
+          aria-valuemax={NIGHT_MINUTES} aria-valuenow={left} aria-valuetext={`${left} minutes`}>
+          {Array.from({ length: NIGHT_MINUTES / ASK_COST }, (_, i) => {
+            const end = (i + 1) * ASK_COST;
+            return <i key={i} className={end > left ? "empty" : end > left - preview ? "pending" : undefined} />;
+          })}
+        </div>
+      </div>
       {changed && (
         <div ref={alert} className="banner" role="alert">
           <OpenClownFace mood="Happy" />
@@ -76,19 +106,29 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
               {c.title} {changed?.cardId === c.id && <span className="stamp">CHANGED</span>}
             </h2>
             <p>{c.label}</p>
-            <p className="small">Read {reads(state, c.id)} times</p>
+            <p className="small">Reads × {reads(state, c.id)} · Asked × {log.filter((e) => e.cardId === c.id && e.action === "ask").length}</p>
             <div className="row">
-              <button disabled={!fits(state, "read")} onClick={() => dispatch({ type: "READ", cardId: c.id })}>
-                <img className="icon" src={book} alt="" /> Read the code ({READ_COST} min)
+              <button {...showCost(READ_COST)} disabled={!fits(state, "read")} onClick={() => dispatch({ type: "READ", cardId: c.id })}>
+                <img className="icon" src={book} alt="" /> Read the code <span>({READ_COST} min)</span>
               </button>
               <button
+                {...showCost(ASK_COST)}
                 className="quiet"
                 disabled={!fits(state, "ask")}
                 onClick={() => dispatch({ type: "ASK_CLOWN", cardId: c.id })}
               >
-                <img className="icon" src={ask} alt="" /> Ask OpenClown ({ASK_COST} min)
+                <img className="icon" src={ask} alt="" /> Ask OpenClown <span>({ASK_COST} min)</span>
               </button>
             </div>
+            {reply && last?.cardId === c.id && (
+              <div className="message reply" ref={latest} key={reply.key} role="status">
+                <OpenClownFace />
+                <p className="speech">
+                  <span className="small">OpenClown · {clock(reply.minute)}</span>
+                  {reply.text}
+                </p>
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -109,8 +149,8 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
         </section>
       )}
 
-      <section className="chat" aria-label="Messages from OpenClown" aria-live="polite">
-        <h2>OpenClown</h2>
+      <details className="chat">
+        <summary>OpenClown · Message history ({messages.length + 1})</summary>
         <div className="message">
           <OpenClownFace />
           <p className="speech">
@@ -118,7 +158,7 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
           </p>
         </div>
         {messages.map((m) => (
-          <div key={m.key} ref={latest} className="message">
+          <div key={m.key} className="message">
             <OpenClownFace mood={m.key === "change" ? "Happy" : "IdleClown"} />
             <p className="speech">
               <span className="small">
@@ -128,7 +168,7 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
             </p>
           </div>
         ))}
-      </section>
+      </details>
 
       <footer className="row">
         <button onClick={() => dispatch({ type: "GO_TO_DEMO" })}>Go to the demo</button>
