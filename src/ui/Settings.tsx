@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { PERSONAS } from "../../shared/personas.js";
+import type { Persona } from "../../shared/types.js";
 import { OUTCOMES } from "../core/outcome.js";
 import { loadRecords } from "../records.js";
 import { MODES, type Mode, type Settings as Choice } from "../settings.js";
@@ -39,8 +41,19 @@ export function Settings({ settings, onChange, onOpen, onQuit }: Props) {
               </span>
             </label>
           ))}
-          {onQuit && <p className="small">A new mode applies from your next run.</p>}
         </fieldset>
+        <fieldset>
+          <legend>Lecturer</legend>
+          {(Object.keys(PERSONAS) as Persona[]).map((persona) => (
+            <label key={persona}>
+              <input type="radio" name="lecturer" checked={settings.persona === persona} onChange={() => onChange({ ...settings, persona })} />
+              <span>
+                <strong>{PERSONAS[persona].name}:</strong> {PERSONAS[persona].description}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        {onQuit && <p className="small">A new mode or lecturer applies from your next run.</p>}
         <label>
           <input type="checkbox" checked={settings.sound} onChange={(e) => onChange({ ...settings, sound: e.target.checked })} />
           <span>Sound {settings.sound ? "on" : "off"}</span>
