@@ -10,6 +10,7 @@ import { tally } from "../core/result.js";
 import { Burst } from "../ui/Burst.js";
 import { Lecturer, Meter } from "../ui/bits.js";
 import { CodeView } from "../ui/CodeView.js";
+import "./Classroom.css";
 import "./Demo.css";
 import { countdown } from "../settings.js";
 import { tick } from "../core/cue.js";
@@ -145,7 +146,7 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
   );
 
   return (
-    <main className="demo" data-impact={impact} data-step={step}>
+    <main className="demo classroom" data-impact={impact} data-step={step}>
       <header>
         <div className="progress">
           <p>Question {index + 1} of {QUESTIONS}</p>

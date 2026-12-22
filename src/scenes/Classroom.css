@@ -1,0 +1,65 @@
+/* The board fills the top half. Keep the portrait at its native aspect ratio. */
+main.classroom {
+  min-height: 100svh;
+  max-width: none;
+  padding: 0;
+  position: relative;
+  background: linear-gradient(#242135, #12111a);
+}
+.classroom .desk {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  justify-items: center;
+  width: 100%;
+  max-width: none;
+  height: 50svh;
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(#283948 0 87%, #616976 87% 89%, #bebeb4 89%);
+  border: 0;
+  border-bottom: 4px solid var(--accent);
+}
+.classroom .desk picture {
+  height: 100%;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 960 / 534;
+  mask-image: linear-gradient(to right, transparent 7%, black 17% 83%, transparent 93%);
+}
+.classroom .desk img { height: 100%; width: auto; }
+.classroom .desk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0c1124bd, transparent 37% 63%, #0c1124bd);
+  z-index: 1;
+  pointer-events: none;
+}
+.classroom > section {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: clamp(1.5rem, 5vw, 6rem);
+  align-items: start;
+  width: min(100%, 85rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4svh, 3rem) clamp(1rem, 4vw, 4rem) 2rem;
+}
+.classroom .lecturer {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.classroom .lecturer strong:first-child { color: var(--accent); }
+.classroom .lecturer p:not(.small) { font-size: clamp(1.25rem, 1.7vw, 1.75rem); line-height: 1.45; }
+
+/* Both scenes share the same board. The corner buttons sit over its empty upper edge. */
+@media (min-width: 56rem) and (min-aspect-ratio: 11/10) {
+  #root main.classroom:not(.title) { padding-top: 0; }
+}
+@media (max-width: 55.99rem), (max-aspect-ratio: 11/10) {
+  .classroom .desk { height: min(32svh, 65vw); }
+  .classroom > section { grid-template-columns: minmax(0,1fr); padding: 1.25rem 1rem 2rem; gap: 1rem; }
+}

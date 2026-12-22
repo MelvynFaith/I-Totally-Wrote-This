@@ -1,42 +1,3 @@
-/* The board fills the top half. Keep the portrait at its native aspect ratio. */
-main.demo {
-  min-height: 100svh;
-  max-width: none;
-  padding: 0;
-  position: relative;
-  background: linear-gradient(#242135, #12111a);
-}
-.demo .desk {
-  position: relative;
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  justify-items: center;
-  width: 100%;
-  max-width: none;
-  height: 50svh;
-  margin: 0;
-  overflow: hidden;
-  background: linear-gradient(#283948 0 87%, #616976 87% 89%, #bebeb4 89%);
-  border: 0;
-  border-bottom: 4px solid var(--accent);
-}
-.demo .desk picture {
-  height: 100%;
-  width: auto;
-  min-width: 0;
-  min-height: 0;
-  aspect-ratio: 960 / 534;
-  mask-image: linear-gradient(to right, transparent 7%, black 17% 83%, transparent 93%);
-}
-.demo .desk img { height: 100%; width: auto; }
-.demo .desk::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #0c1124bd, transparent 37% 63%, #0c1124bd);
-  z-index: 1;
-  pointer-events: none;
-}
 .demo .burst { z-index: 2; }
 .demo header {
   display: flex;
@@ -63,23 +24,6 @@ main.demo {
 .demo .swing strong { font-size: 1.125rem; max-width: 4.5rem; color: var(--impact, var(--accent)); }
 .demo header .meter:has(.caught) { padding-top: 2.3rem; }
 .demo header .caught { top: 0; }
-.demo > section {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
-  gap: clamp(1.5rem, 5vw, 6rem);
-  align-items: start;
-  width: min(100%, 85rem);
-  margin: 0 auto;
-  padding: clamp(1.5rem, 4svh, 3rem) clamp(1rem, 4vw, 4rem) 2rem;
-}
-.demo .lecturer {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-.demo .lecturer strong:first-child { color: var(--accent); }
-.demo .lecturer p:not(.small) { font-size: clamp(1.25rem, 1.7vw, 1.75rem); line-height: 1.45; }
 .demo .lecturer .small { margin: .5rem 0 1rem; }
 .demo .answer-label {
   display: flex;
@@ -144,8 +88,7 @@ main.demo {
   .demo .rounds b { font-size: .875rem; }
   .demo .meter { font-size: .875rem; line-height: 1.45; }
   .demo .track { height: .75rem; }
-  .demo .desk, .demo[data-step="evidence"] .desk { height: min(32svh, 65vw); }
-  .demo > section { grid-template-columns: minmax(0,1fr); padding: 1.25rem 1rem 2rem; gap: 1rem; }
+  .demo[data-step="evidence"] .desk { height: min(32svh, 65vw); }
   .demo .decision { display: block; }
   .demo .decision .lecturer { max-width: none; margin-top: .75rem; }
   .demo .lecturer .small { margin: .3rem 0 .5rem; }
@@ -169,9 +112,6 @@ main.demo {
 .countdown[data-low="true"] > div > div { background: var(--bad); }
 .demo .lecturer > p.nudge { font-size: .9375rem; color: var(--dim); }
 .speech .small .stamp { margin: 0 .25rem; }
-/* On wide screens the scene runs behind the settings strip; the score boxes already sit below it. */
-@media (min-width: 56rem) and (min-aspect-ratio: 11/10) { #root main.demo[data-step] { padding-top: 0; } }
-
 @media (prefers-reduced-motion: no-preference) {
   .countdown > div > div { transition: width .18s linear, background-color .2s; }
   .countdown[data-low="true"] span { animation: punch .24s ease-out; }

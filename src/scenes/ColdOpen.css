@@ -1,4 +1,33 @@
-.excuses { margin-top: 1rem; }
-.cold form > button { margin-top: .5rem; }
-/* The one-tap excuses are half the joke, so they must fit on a laptop screen. */
-@media (max-height: 50rem) { .cold .desk { max-width: 22rem; } }
+.cold .opening-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .75rem;
+  margin-top: .5rem;
+}
+.opening-input input { margin: 0; }
+.cold form .small { margin: 1rem 0 .5rem; }
+.excuses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.excuses button {
+  text-align: left;
+  font-size: 1rem;
+  line-height: 1.4;
+  padding: .55rem .75rem;
+  min-height: 2.75rem;
+}
+.cold .excuses button:hover { border-color: var(--accent); }
+.cold .lecturer em { color: var(--accent); font-style: normal; }
+.night-before p { margin: 0; color: var(--dim); }
+.night-before h1 { font-size: clamp(1.5rem, 3vw, 2.5rem); margin: .5rem 0 1rem; }
+.cold section > section { margin: 0; }
+.cold form + section { grid-column: 1 / -1; border-top: 2px solid var(--edge); }
+@media (max-height: 42rem) and (min-width: 56rem) {
+  .cold .desk { height: 43svh; }
+  .cold > section { padding-block: 1rem; }
+}
+@media (max-width: 30rem) {
+  .cold .opening-input button { font-size: 1rem; padding-inline: .75rem; }
+  .excuses button { padding: .5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cold form, .night-before { animation: enter .18s ease-out backwards; }
+}
