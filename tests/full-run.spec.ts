@@ -38,7 +38,7 @@ test("the whole sample plays with the AI blocked, with a dispute and a replay", 
     // At this step the only buttons are the choices and "I don't know".
     await page.getByRole("button").filter({ hasNotText: "I don't know" }).first().click();
     await button("I'm sure").click();
-    await expect(page.getByText("Your code says")).toBeVisible();
+    await expect(page.getByText("Your code says", { exact: true })).toBeVisible();
   }
 
   await answerQuestion(1);
