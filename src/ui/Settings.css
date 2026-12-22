@@ -16,7 +16,10 @@
 .settings .toggle input:checked { border-color: var(--accent); background: linear-gradient(var(--bg), var(--bg)) calc(100% - .15rem) 50% / 1rem 1rem no-repeat var(--accent); }
 .settings ol { margin: 0; padding-left: 1.25rem; }
 .settings ol { margin-bottom: 1.25rem; }
-.settings .foot, .settings > button { position: sticky; bottom: 0; }
 /* Always in view, so that a short screen never hides the way out. */
-.settings .foot { padding: .75rem 0 1rem; background: var(--panel); border-top: 2px solid var(--edge); }
-.settings > button { margin-bottom: 1.25rem; }
+.settings .foot { position: sticky; bottom: 0; padding: .75rem 0 1rem; background: var(--panel); border-top: 2px solid var(--edge); }
+.settings table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.settings th, .settings td { padding: .3rem 0; border-bottom: 1px solid var(--edge); text-align: right; font-weight: 400; }
+.settings th:first-child { text-align: left; }
+.settings thead th { color: var(--accent); }
+.settings table + .small { margin-top: .75rem; }

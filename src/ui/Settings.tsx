@@ -1,4 +1,6 @@
 import { useRef, useState, type ComponentProps } from "react";
+import { DODGED, GAMBLE, GAP, GRADES, MAX_POINTS, METER_MAX, METER_START } from "../../shared/balance.js";
+import { FINDING_NAMES } from "../../shared/lines.js";
 import { PERSONAS } from "../../shared/personas.js";
 import type { Persona } from "../../shared/types.js";
 import { OUTCOMES } from "../core/outcome.js";
@@ -13,6 +15,8 @@ interface Props {
   /** Present only during a run. */
   onQuit?: () => void;
 }
+
+const signed = (points: number) => (points > 0 ? `+${points}` : `${points}`.replace("-", "−"));
 
 /** Text on the left, a switch on the right. In a group of radios, turning one on turns the others off. */
 function Toggle({ title, line, ...input }: { title: string; line: string } & ComponentProps<"input">) {
@@ -63,9 +67,46 @@ export function Settings({ settings, onChange, onOpen, onQuit }: Props) {
           <li>Answer three questions, then say how sure you are. A sure bluff fills the LARP meter.</li>
           <li>“I don't know” beats a bluff. Then study what you missed.</li>
         </ol>
-        <button type="button" onClick={() => help.current?.close()}>
-          Got it
-        </button>
+        <h3>Grading</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Your answer</th>
+              <th scope="col">I'm sure</th>
+              <th scope="col">I think so</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(["right", "half", "wrong", "clown"] as const).map((finding) => (
+              <tr key={finding}>
+                <th scope="row">{FINDING_NAMES[finding]}</th>
+                <td>{signed(GAMBLE[finding].sure.points)}</td>
+                <td>{signed(GAMBLE[finding].think.points)}</td>
+              </tr>
+            ))}
+            <tr>
+              <th scope="row">“I don't know”</th>
+              <td colSpan={2}>{signed(GAP.points)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Dodged the question</th>
+              <td colSpan={2}>{signed(DODGED.points)}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="small">
+          Three questions, {MAX_POINTS} points at most. Your share of them is your grade:{" "}
+          {GRADES.map(([letter, lowest]) => `${letter} from ${Math.round(lowest * 100)}%`).join(", ")}, E below that.
+        </p>
+        <p className="small">
+          The LARP meter is separate: it measures bluffing. It starts at {METER_START}. A sure wrong answer adds{" "}
+          {GAMBLE.wrong.sure.meter}, a sure right one takes away {-GAMBLE.right.sure.meter}. At {METER_MAX} you are CAUGHT.
+        </p>
+        <div className="row foot">
+          <button type="button" onClick={() => help.current?.close()}>
+            Got it
+          </button>
+        </div>
       </dialog>
       <dialog ref={dialog} className="settings" aria-labelledby="settings-title" onClose={() => onOpen(false)}>
         <h2 id="settings-title">Settings</h2>
