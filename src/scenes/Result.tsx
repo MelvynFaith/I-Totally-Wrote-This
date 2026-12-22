@@ -1,13 +1,17 @@
 import { Scorecard, verdictText } from "../ui/Scorecard.js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { changedCode } from "../../shared/change.js";
 import { FINDING_NAMES } from "../../shared/lines.js";
 import { OpenClownFace } from "../art/OpenClownFace.js";
 import { GradeBadge } from "../art/GradeBadge.js";
+import { OUTCOMES, outcome } from "../core/outcome.js";
+import { addRun } from "../core/records.js";
 import type { RunState } from "../core/reducer.js";
 import { codeLink, copyText, grade, headline, studyList, tally } from "../core/result.js";
+import { loadRecords, saveRecords } from "../records.js";
 import { Burst } from "../ui/Burst.js";
 import { Meter } from "../ui/bits.js";
+import { saveReportCard } from "../ui/reportCard.js";
 import { CodeView } from "../ui/CodeView.js";
 
 export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: () => void; onTitle: () => void }) {
@@ -29,6 +33,13 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
   const disputed = turns.filter((t) => t.disputed);
   const understood = turns.some((t) => t.cardId === moved.id && t.finding === "yesterday" && !t.disputed);
   const [copy, setCopy] = useState<{ kind: "study" | "verdict"; fallback?: string } | null>(null);
+
+  const ending = outcome(turns);
+  const [before] = useState(loadRecords);
+  const records = addRun(before, turns);
+  useEffect(() => saveRecords(records), []);
+  const newBest = !!before.best && !!records.best && records.best.points > before.best.points;
+  const [imageFailed, setImageFailed] = useState(false);
 
   async function copyToClipboard(kind: "study" | "verdict") {
     const text = kind === "study" ? copyText(state) : verdictText(state);
@@ -66,6 +77,11 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
         ) : (
           <h1>Too much in dispute to grade.</h1>
         )}
+        {ending && (
+          <p className="ending">
+            <strong>{OUTCOMES[ending].title}</strong> {OUTCOMES[ending].line}
+          </p>
+        )}
         <Scorecard state={state} />
         <Meter value={meter} caught={caught} />
         {coldAnswer && <p className="boast"><strong>“You built this?”</strong> “{coldAnswer}”</p>}
@@ -86,8 +102,18 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
       <div className="row verdict-actions">
         <button onClick={onAgain}>Play again</button>
         <button className="quiet" onClick={() => copyToClipboard("verdict")}>Copy verdict</button>
+        <button className="quiet" onClick={() => saveReportCard(state).then(() => setImageFailed(false), () => setImageFailed(true))}>
+          Save image
+        </button>
         {feedback("verdict")}
+        {imageFailed && <span role="alert">Your browser could not make the image.</span>}
         <small>Scores only. No code or answers.</small>
+        {records.best && (
+          <small>
+            {newBest ? "New personal best" : "Your best"}: Grade {records.best.grade}, {records.best.points} points. Special endings
+            found: {records.endings.length} of {Object.keys(OUTCOMES).length}.
+          </small>
+        )}
       </div>
 
       <section>

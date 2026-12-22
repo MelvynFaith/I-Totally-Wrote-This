@@ -22,7 +22,7 @@ function badge(rows: string[]): Block[] {
   return [...outline, ...pixels];
 }
 
-const badges: Record<Grade, Block[]> = {
+export const badges: Record<Grade, Block[]> = {
   A: badge([
     ".......w",
     "......www....gg",

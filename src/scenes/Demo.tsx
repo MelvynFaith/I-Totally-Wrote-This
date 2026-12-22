@@ -4,6 +4,7 @@ import { FINDING_NAMES } from "../../shared/lines.js";
 import { LecturerDesk } from "../art/LecturerDesk.js";
 import { choices, currentCard, currentCode, isChanged, MAX_ANSWER, QUESTIONS } from "../core/demo.js";
 import type { Event, RunState } from "../core/reducer.js";
+import { remark } from "../core/remark.js";
 import { tally } from "../core/result.js";
 import { Burst } from "../ui/Burst.js";
 import { Lecturer, Meter } from "../ui/bits.js";
@@ -42,6 +43,7 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
     : ["wrong", "clown", "dodged"].includes(finding) ? "Sus" : "Idle";
   const delta = meter - before.meter;
   const impact = !finding ? undefined : justCaught ? "caught" : delta > 0 ? "miss" : finding === "right" ? "win" : undefined;
+  const aside = step === "evidence" ? remark(state) : null;
   const disputes = turns.filter((t) => t.disputed).length;
   const send = () => text.trim() && onAnswer(text);
   const dontKnow = (
@@ -166,6 +168,7 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
             </div>
             <Lecturer>
               <p>{turn.reply}</p>
+              {aside && <p>{aside}</p>}
             </Lecturer>
             <div className="row">
               <button onClick={() => dispatch({ type: "NEXT" })}>

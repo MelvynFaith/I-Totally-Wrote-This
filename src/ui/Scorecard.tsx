@@ -9,7 +9,7 @@ const marks: Record<Finding, string> = {
 };
 
 // The first dispute replaces the card in the order. A second leaves an empty score.
-function rounds({ order, turns }: RunState) {
+export function rounds({ order, turns }: RunState) {
   return order.map(id => turns.find(turn => turn.cardId === id));
 }
 

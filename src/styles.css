@@ -172,7 +172,7 @@ input, textarea { background: #0f0e19; border-radius: 2px; }
 .headline h2 { color: var(--accent); margin-bottom: .4rem; }
 .grade { font-size: clamp(2rem,6vw,3.5rem); }
 .badge { width: clamp(4rem,15vw,6rem); }
-.clown { display: inline-block; width: 3.25rem; flex: none; background: #46406b; border: 2px solid #7d77a6; }
+span.clown { display: inline-block; width: 3.25rem; flex: none; background: #46406b; border: 2px solid #7d77a6; }
 .message .clown { margin-top: 1rem; }
 @media (prefers-reduced-motion: reduce) { .swing strong { animation: none; } }
 
@@ -305,6 +305,7 @@ footer { padding: 1rem 0; }
 .headline .rounds { margin-bottom: .75rem; }
 .headline .rounds li { flex: 1; }
 .boast { color: var(--dim); border-top: 2px dashed var(--edge); padding-top: 1rem; }
+.ending strong { display: block; color: var(--accent); font-size: 1.25rem; }
 .boast strong { color: var(--text); margin-right: .5rem; }
 .verdict-actions small, .stakes { color: var(--dim); }
 .verdict-actions span:has(textarea) { width: 100%; }

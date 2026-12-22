@@ -6,6 +6,7 @@ import type {
   ProjectResponse,
   Reading,
 } from "../shared/types.js";
+import { ERROR_LINES } from "../shared/lines.js";
 
 export class ApiFailure extends Error {
   constructor(readonly code: ApiErrorCode) {
@@ -26,7 +27,8 @@ async function post<T>(name: string, body: unknown, timeoutMs: number): Promise<
     throw new ApiFailure("busy");
   }
   const data = await reply.json().catch(() => null);
-  if (!reply.ok || data === null) throw new ApiFailure(data?.error ?? "busy");
+  // Vercel can answer in our place, for example with its own rate limit reply.
+  if (!reply.ok || data === null) throw new ApiFailure(Object.hasOwn(ERROR_LINES, data?.error) ? data.error : "busy");
   return data as T;
 }
 
