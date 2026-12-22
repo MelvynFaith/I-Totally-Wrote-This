@@ -46,3 +46,29 @@ export async function handle(
   console.log(`${name} ${outcome} ${Date.now() - started}ms`);
   return Response.json(result, { status });
 }
+
+/**
+ * Slow work leaves the connection silent, and some networks then drop it without telling the browser.
+ * After the first silent moment this sends a space at a time, which JSON ignores, and then the reply.
+ * The status is 200 by then, so a failure is known by its `error` field.
+ */
+export async function keepAlive(reply: Promise<Response>, everyMs = 3_000): Promise<Response> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const quick = await Promise.race([reply, new Promise<null>((done) => (timer = setTimeout(done, everyMs, null)))]);
+  clearTimeout(timer);
+  if (quick) return quick;
+  const bytes = new TextEncoder();
+  let beat: ReturnType<typeof setInterval>;
+  const body = new ReadableStream<Uint8Array>({
+    async start(stream) {
+      stream.enqueue(bytes.encode(" "));
+      beat = setInterval(() => stream.enqueue(bytes.encode(" ")), everyMs);
+      const text = await (await reply).text();
+      clearInterval(beat);
+      stream.enqueue(bytes.encode(text));
+      stream.close();
+    },
+    cancel: () => clearInterval(beat),
+  });
+  return new Response(body, { headers: { "content-type": "application/json", "cache-control": "no-store, no-transform" } });
+}

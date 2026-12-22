@@ -28,7 +28,8 @@ async function post<T>(name: string, body: unknown, timeoutMs: number): Promise<
   }
   const data = await reply.json().catch(() => null);
   // Vercel can answer in our place, for example with its own rate limit reply.
-  if (!reply.ok || data === null) throw new ApiFailure(Object.hasOwn(ERROR_LINES, data?.error) ? data.error : "busy");
+  // A slow request answers 200 before it knows the outcome, so the error field counts too.
+  if (!reply.ok || data === null || data.error) throw new ApiFailure(Object.hasOwn(ERROR_LINES, data?.error) ? data.error : "busy");
   return data as T;
 }
 

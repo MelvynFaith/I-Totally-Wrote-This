@@ -1,6 +1,6 @@
 import type { Card, CardsRequest, CardsResponse, SourceFile } from "../shared/types.js";
 import { checkCards } from "../shared/validate.js";
-import { ApiFailure, handle } from "./_http.js";
+import { ApiFailure, handle, keepAlive } from "./_http.js";
 import { askJson, numbered } from "./_llm.js";
 
 export const config = { maxDuration: 60 };
@@ -116,7 +116,7 @@ async function makeCards(files: SourceFile[], options: { signal: AbortSignal; re
 }
 
 export async function POST(request: Request): Promise<Response> {
-  return handle("cards", request, 120_000, async (body): Promise<CardsResponse> => {
+  const reply = handle("cards", request, 120_000, async (body): Promise<CardsResponse> => {
     if (!isRequest(body)) throw new ApiFailure("bad_request");
     const options = { signal: AbortSignal.timeout(50_000), retries: 1 };
     // Three groups at once: writing takes most of the time, and one slow group must not sink the rest.
@@ -127,4 +127,5 @@ export async function POST(request: Request): Promise<Response> {
     if (cards.length >= 4 && cards.some((card) => card.change)) return { cards };
     throw new ApiFailure(results.some((result) => result.status === "rejected") ? "busy" : "no_cards");
   });
+  return keepAlive(reply);
 }
