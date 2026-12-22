@@ -19,23 +19,31 @@ function findQuote(quote: unknown, texts: (string | null)[]): string | null {
   return null;
 }
 
+/** Our own names for the answers. The player must never see them. */
+const LABEL = /\bclown|\banswer [ABC]\b|\b(current|old|expected|given|correct) answer\b/i;
+const speakable = (value: unknown): value is string => fits(value, 45) && !LABEL.test(value);
+
+/** Praise for an answer that our own reading calls wrong. */
+const PRAISE = /^\W*(correct|right|exactly|yes|true|you're right)\b/i;
+
 /** null means the reading cannot be trusted. An unusable reply becomes "" and an unusable press null. */
 export function checkReading(raw: any, request: JudgeRequest): Reading | null {
   const playerQuote = findQuote(raw?.playerQuote, [request.text, request.earlier]);
-  if (playerQuote === null || !isText(raw.claim) || !MATCHES.includes(raw.match)) return null;
+  if (playerQuote === null || !isText(raw.claim) || LABEL.test(raw.claim) || !MATCHES.includes(raw.match)) return null;
   const match: Match = raw.match;
   const line = raw.codeLine;
   if (!Number.isInteger(line) || line < request.start || line >= request.start + request.code.length) return null;
   if (match === "old" && request.oldAnswer === null) return null;
   if (match === "clown" && request.clownAnswer === null) return null;
+  const isWrong = match === "old" || match === "clown" || match === "other";
   const canPress = match === "vague" || match === "partial";
   return {
     claim: raw.claim,
     match,
     playerQuote,
     codeLine: line,
-    reply: fits(raw.reply, 45) ? raw.reply : "",
-    press: canPress && fits(raw.press, 45) ? raw.press : null,
+    reply: speakable(raw.reply) && !(isWrong && PRAISE.test(raw.reply)) ? raw.reply : "",
+    press: canPress && speakable(raw.press) ? raw.press : null,
   };
 }
 
@@ -44,23 +52,75 @@ const WORDS = { title: 4, label: 12, question: 30, answer: 30, summary: 40 };
 const withinLimit = (value: unknown, limit: number) => fits(value, limit * 1.5);
 const sameText = (a: string, b: string) => squash(a).toLowerCase() === squash(b).toLowerCase();
 
+const MAX_EDIT = 60;
+
+/** AIs often retype a long line. The same edit, cut to its changed words plus enough to find it once. */
+function shrinkEdit(text: string, from: string, to: string): { from: string; to: string } {
+  if (to.length <= MAX_EDIT || text.split(from).length !== 2) return { from, to };
+  const at = text.indexOf(from);
+  const edited = text.slice(0, at) + to + text.slice(at + from.length);
+  let left = 0;
+  while (left < text.length && text[left] === edited[left]) left++;
+  let right = 0;
+  const room = Math.min(text.length, edited.length) - left;
+  while (right < room && text.at(-1 - right) === edited.at(-1 - right)) right++;
+  const isWord = (char: string | undefined) => char !== undefined && /\w/.test(char);
+  while (left > 0 && isWord(text[left - 1])) left--;
+  while (right > 0 && isWord(text.at(-right))) right--;
+  for (;;) {
+    const piece = text.slice(left, text.length - right);
+    if (piece.trim() !== "" && text.split(piece).length === 2) {
+      return { from: piece, to: edited.slice(left, edited.length - right) };
+    }
+    if (left === 0 && right === 0) return { from, to };
+    // Take in the whole word before, then whatever follows.
+    if (left > 0) left--;
+    else right--;
+    while (left > 0 && isWord(text[left]) && isWord(text[left - 1])) left--;
+  }
+}
+
+/** "FAILED, because of x" and "FAILED, because of y" are the same outcome. */
+const outcome = (answer: string) => answer.replace(/[\s,.;]*(\b(because|since|as)\b.*)?$/is, "");
+
 function checkChange(raw: any, card: Card): Change | null {
   if (!raw || !card.keyLines.includes(raw.line)) return null;
-  const { line, from, to, newAnswer } = raw;
-  if (!isText(from) || typeof to !== "string" || !withinLimit(newAnswer, WORDS.answer)) return null;
+  const { line, newAnswer } = raw;
+  if (!isText(raw.from) || typeof raw.to !== "string") return null;
+  const { from, to } = shrinkEdit(card.code[line - card.start]!, raw.from, raw.to);
+  if (!isText(from) || !withinLimit(newAnswer, WORDS.answer)) return null;
   if (card.code[line - card.start]!.split(from).length !== 2) return null;
-  if (to === from || to.length > 60 || /[\r\n]/.test(to) || sameText(newAnswer, card.answer)) return null;
+  if (to === from || to.length > MAX_EDIT || /[\r\n]/.test(to) || sameText(outcome(newAnswer), outcome(card.answer))) return null;
   return { line, from, to, newAnswer };
+}
+
+const MAX_LINES = 12;
+
+/** AIs often mark a whole block. Shows the part around the key lines; the later readings see only that part. */
+function fitRange(raw: any): { start: number; end: number; keyLines: number[] } {
+  const { start, end } = raw;
+  const all: number[] = Array.isArray(raw.keyLines) ? raw.keyLines : [];
+  const changed = raw.change?.line;
+  const keyLines =
+    all.length > 3
+      ? [...all].sort((a, b) => Number(b === changed) - Number(a === changed)).slice(0, 3).sort((a, b) => a - b)
+      : all;
+  if (end - start < MAX_LINES || keyLines.length === 0) return { start, end, keyLines };
+  const first = Math.min(...keyLines);
+  const spare = MAX_LINES - (Math.max(...keyLines) - first + 1);
+  if (spare < 0) return { start, end, keyLines };
+  const from = Math.min(Math.max(start, first - Math.ceil(spare / 2)), end - MAX_LINES + 1);
+  return { start: from, end: from + MAX_LINES - 1, keyLines };
 }
 
 function checkCard(raw: any, files: SourceFile[]): Card | null {
   const file = files.find((f) => f.path === raw?.path);
   if (!file) return null;
   const lines = file.text.split(/\r?\n/);
-  const { start, end, keyLines } = raw;
+  const { start, end, keyLines } = fitRange(raw);
   if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end > lines.length) return null;
-  if (end - start + 1 < 4 || end - start + 1 > 12) return null;
-  if (!Array.isArray(keyLines) || keyLines.length < 1 || keyLines.length > 3) return null;
+  if (end - start + 1 < 4 || end - start + 1 > MAX_LINES) return null;
+  if (keyLines.length < 1) return null;
   if (!keyLines.every((line) => Number.isInteger(line) && line >= start && line <= end)) return null;
   const { title, label, question, answer, goodSummary, wrongSummary, wrongAnswer, otherWrong } = raw;
   const lengthsFit =
@@ -69,6 +129,7 @@ function checkCard(raw: any, files: SourceFile[]): Card | null {
     withinLimit(question, WORDS.question) &&
     [answer, wrongAnswer, otherWrong].every((text) => withinLimit(text, WORDS.answer)) &&
     [goodSummary, wrongSummary].every((text) => withinLimit(text, WORDS.summary));
+  if (/^(yes|no)\s*([,.;:]|$|because\b)/i.test(answer ?? "")) return null;
   if (!lengthsFit || sameText(answer, wrongAnswer) || sameText(answer, otherWrong)) return null;
   const card: Card = {
     id: "",

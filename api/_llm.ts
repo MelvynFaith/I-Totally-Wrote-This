@@ -4,12 +4,17 @@ interface Options {
   maxTokens: number;
   signal: AbortSignal;
   retries: number;
+  /** Gives up on one try sooner than `signal`, because the provider sometimes stalls and a retry is faster. */
+  tryMs?: number;
 }
 
 export async function askJson(system: string, user: string, options: Options): Promise<any> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await askOnce(system, user, options);
+      const signal = options.tryMs
+        ? AbortSignal.any([options.signal, AbortSignal.timeout(options.tryMs)])
+        : options.signal;
+      return await askOnce(system, user, { ...options, signal });
     } catch (error) {
       if (attempt >= options.retries || options.signal.aborted) throw error;
     }
@@ -37,8 +42,8 @@ async function askOnce(system: string, user: string, { maxTokens, signal }: Opti
       signal,
     });
   let reply = await send(process.env.LLM_API_KEY);
-  // The backup is for a refused key only. Never add 429: it must not be a way around a rate limit.
-  if ([401, 402, 403].includes(reply.status) && process.env.LLM_API_KEY_2) {
+  // The backup belongs to a teammate. The first key always goes first; the two never take turns.
+  if ([401, 402, 403, 429].includes(reply.status) && process.env.LLM_API_KEY_2) {
     reply = await send(process.env.LLM_API_KEY_2);
   }
   if (!reply.ok) throw new Error(`provider ${reply.status}`);

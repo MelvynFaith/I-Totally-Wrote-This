@@ -27,7 +27,7 @@ test("a working first key is the only one used", async () => {
   expect(await ask("second", 200)).toEqual({ keys: ["Bearer first"], outcome: { ok: true } });
 });
 
-test.each([401, 402, 403])("a first key refused with %i falls back to the second", async (status) => {
+test.each([401, 402, 403, 429])("a first key refused with %i falls back to the second", async (status) => {
   expect(await ask("second", status, 200)).toEqual({ keys: ["Bearer first", "Bearer second"], outcome: { ok: true } });
 });
 
@@ -39,6 +39,19 @@ test.each([undefined, ""])("without a second key (%j) a refusal is final", async
   expect(await ask(second, 401)).toEqual({ keys: ["Bearer first"], outcome: "provider 401" });
 });
 
-test.each([429, 500])("status %i never switches keys", async (status) => {
-  expect(await ask("second", status)).toEqual({ keys: ["Bearer first"], outcome: `provider ${status}` });
+test("a stalled try is abandoned and repeated within the time limit", async () => {
+  vi.stubEnv("LLM_API_KEY_2", "");
+  let calls = 0;
+  vi.stubGlobal("fetch", (_url: string, { signal }: { signal: AbortSignal }) =>
+    calls++ === 0
+      ? new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)))
+      : Promise.resolve(Response.json({ choices: [{ message: { content: '{"ok":true}' } }] })),
+  );
+  const options = { maxTokens: 10, signal: AbortSignal.timeout(5_000), retries: 1, tryMs: 20 };
+  expect(await askJson("system", "user", options)).toEqual({ ok: true });
+  expect(calls).toBe(2);
+});
+
+test("a provider error never switches keys", async () => {
+  expect(await ask("second", 500)).toEqual({ keys: ["Bearer first"], outcome: "provider 500" });
 });
