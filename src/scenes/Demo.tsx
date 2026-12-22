@@ -1,5 +1,5 @@
 import { Scorecard } from "../ui/Scorecard.js";
-import { useEffect, useRef, useState, type Dispatch } from "react";
+import { Fragment, useEffect, useRef, useState, type Dispatch } from "react";
 import { FINDING_NAMES } from "../../shared/lines.js";
 import { LecturerDesk } from "../art/LecturerDesk.js";
 import { choices, currentCard, currentCode, isChanged, MAX_ANSWER, QUESTIONS } from "../core/demo.js";
@@ -9,6 +9,41 @@ import { tally } from "../core/result.js";
 import { Burst } from "../ui/Burst.js";
 import { Lecturer, Meter } from "../ui/bits.js";
 import { CodeView } from "../ui/CodeView.js";
+import "./Demo.css";
+import type { Card } from "../../shared/types.js";
+
+/** The card's code with the overnight change shown on its own line. Only for the evidence step. */
+function ChangedCode({ card, code, highlight }: { card: Card; code: string[]; highlight: number[] }) {
+  const row = (number: number, line: string, marked: boolean) => (
+    <span className={marked ? "line marked" : "line"}>
+      <span className="number" aria-hidden="true">
+        {number}
+      </span>
+      <code>{line}</code>
+    </span>
+  );
+  return (
+    <figure className="code">
+      <figcaption>
+        {card.path} · lines {card.start}–{card.end}
+      </figcaption>
+      <pre>
+        {code.map((line, i) => {
+          const number = card.start + i;
+          if (number !== card.change!.line) return <Fragment key={i}>{row(number, line, highlight.includes(number))}</Fragment>;
+          return (
+            <span key={i} className="overnight">
+              <span className="who">yours, 2:59 AM</span>
+              <del>{row(number, card.code[i]!, false)}</del>
+              <span className="who">OpenClown, 3:00 AM</span>
+              <ins>{row(number, line, true)}</ins>
+            </span>
+          );
+        })}
+      </pre>
+    </figure>
+  );
+}
 
 interface Props {
   state: RunState;
@@ -159,7 +194,11 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
               </div>
               <div className="real slam">
                 <p className="small">Your code says</p>
-                <CodeView path={card.path} start={card.start} code={currentCode(state, card)} highlight={turn.lines} />
+                {isChanged(state, card) ? (
+                  <ChangedCode card={card} code={currentCode(state, card)} highlight={turn.lines} />
+                ) : (
+                  <CodeView path={card.path} start={card.start} code={currentCode(state, card)} highlight={turn.lines} />
+                )}
               </div>
             </div>
             <div className="swing">

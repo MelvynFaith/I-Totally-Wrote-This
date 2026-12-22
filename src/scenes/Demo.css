@@ -1,0 +1,4 @@
+.overnight { display: block; margin: .35rem 0; border-block: 2px dashed var(--accent); }
+.overnight .who { display: block; padding: .15rem .75rem; color: var(--accent); font-weight: 700; }
+.overnight del, .overnight ins { display: block; text-decoration: none; }
+.overnight del code { text-decoration: line-through 2px var(--bad); color: var(--dim); }
