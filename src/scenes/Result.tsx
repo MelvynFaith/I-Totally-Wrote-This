@@ -1,0 +1,124 @@
+import { useState } from "react";
+import { changedCode } from "../../shared/change.js";
+import { FINDING_NAMES } from "../../shared/lines.js";
+import type { RunState } from "../core/reducer.js";
+import { codeLink, copyText, grade, headline, studyList, tally } from "../core/result.js";
+import { Meter } from "../ui/bits.js";
+import { CodeView } from "../ui/CodeView.js";
+
+export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: () => void; onTitle: () => void }) {
+  const { cards, turns, changed, coldAnswer } = state;
+  const project = state.project!;
+  const card = (id: string) => cards.find((c) => c.id === id)!;
+  const top = headline(turns);
+  const topCard = top && card(top.turn.cardId);
+  const topChanged = !!topCard && changed?.cardId === topCard.id;
+  const letter = grade(turns);
+  const { points, meter, caught } = tally(turns);
+  const study = studyList(state);
+  const lied = card(state.wrongCard);
+  const moved = card(changed!.cardId);
+  const line = moved.change!.line - moved.start;
+  const disputed = turns.filter((t) => t.disputed);
+  const understood = turns.some((t) => t.cardId === moved.id && t.finding === "yesterday" && !t.disputed);
+  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
+
+  const copy = () =>
+    navigator.clipboard.writeText(copyText(state)).then(
+      () => setCopied("yes"),
+      () => setCopied("no"),
+    );
+
+  return (
+    <main className="result">
+      <section className="headline">
+        <p className="small">{project.name}</p>
+        {top && topCard && (
+          <>
+            <h2>{top.kind === "bluff" ? "Worst bluff" : "Best defence"}</h2>
+            <blockquote>{top.turn.answers.join(" … ")}</blockquote>
+            {topChanged && <p className="small">The line as it was after the 3 AM change:</p>}
+            <CodeView
+              path={topCard.path}
+              start={top.turn.line}
+              code={[(topChanged ? changedCode(topCard) : topCard.code)[top.turn.line - topCard.start]!]}
+              highlight={[top.turn.line]}
+            />
+          </>
+        )}
+        {letter ? (
+          <h1 className="grade">
+            Grade {letter} <span className="small">{points} of 90 points</span>
+          </h1>
+        ) : (
+          <h1>Too much in dispute to grade.</h1>
+        )}
+        <Meter value={meter} caught={caught} />
+        {coldAnswer && <p>You said: “{coldAnswer}”</p>}
+      </section>
+
+      <section>
+        <h2>Study list: what you really didn't know</h2>
+        {study.length === 0 && <p>Nothing on the list. You knew all of it.</p>}
+        {study.map(({ card: c, turn }) => (
+          <article key={c.id} className="card">
+            <h3>
+              {c.title} <span className="tag">{turn ? FINDING_NAMES[turn.finding] : "not asked"}</span>
+            </h3>
+            <p>{c.question}</p>
+            {turn && <p className="small">You said: “{turn.answers.join(" … ")}”</p>}
+            <p>
+              <strong>What your code really does:</strong> {c.answer}
+            </p>
+            <CodeView path={c.path} start={c.start} code={c.code} highlight={c.keyLines} />
+            <a href={codeLink(project, c)} target="_blank" rel="noreferrer">
+              Open these lines on GitHub
+            </a>
+          </article>
+        ))}
+        {study.length > 0 && (
+          <>
+            <button onClick={copy}>Copy study list</button>
+            <span role="status">{copied === "yes" && " Copied."}</span>
+            {copied === "no" && <textarea readOnly rows={8} value={copyText(state)} aria-label="Study list" />}
+          </>
+        )}
+      </section>
+
+      <section>
+        <h2>OpenClown's tricks: not real problems in your code</h2>
+        <article className="card">
+          <h3>The wrong summary: {lied.title}</h3>
+          <p className="small">It would have told you: “{lied.wrongSummary}”</p>
+          <p>
+            <strong>In fact:</strong> {lied.goodSummary}
+          </p>
+        </article>
+        <article className="card">
+          <h3>The 3 AM change: {moved.title}</h3>
+          <p className="small">Your original line:</p>
+          <CodeView path={moved.path} start={moved.change!.line} code={[moved.code[line]!]} />
+          <p className="small">What OpenClown turned it into:</p>
+          <CodeView path={moved.path} start={moved.change!.line} code={[changedCode(moved)[line]!]} />
+          {understood && <p>You answered from your real code, so you understood it.</p>}
+          <p>This change only existed inside the game. The repo was never touched.</p>
+        </article>
+        {disputed.map((t, i) => (
+          <article key={i} className="card">
+            <h3>
+              {card(t.cardId).title} <span className="tag">you disputed this</span>
+            </h3>
+            <p>{card(t.cardId).question}</p>
+          </article>
+        ))}
+      </section>
+
+      <footer className="row">
+        <button onClick={onAgain}>Play again</button>
+        <button className="quiet" onClick={onTitle}>
+          Try another repo
+        </button>
+      </footer>
+    </main>
+  );
+}

@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState, type Dispatch } from "react";
+import { FINDING_NAMES } from "../../shared/lines.js";
+import { choices, currentCard, currentCode, isChanged, MAX_ANSWER, QUESTIONS } from "../core/demo.js";
+import type { Event, RunState } from "../core/reducer.js";
+import { tally } from "../core/result.js";
+import { Lecturer, Meter } from "../ui/bits.js";
+import { CodeView } from "../ui/CodeView.js";
+
+interface Props {
+  state: RunState;
+  dispatch: Dispatch<Event>;
+  onAnswer: (text: string) => void;
+}
+
+export function Demo({ state, dispatch, onAnswer }: Props) {
+  const { step, draft, index, turns } = state;
+  const card = currentCard(state);
+  const { meter, caught } = tally(turns);
+  const [text, setText] = useState("");
+  const stage = useRef<HTMLElement>(null);
+  const typing = step === "ask" || step === "pressed";
+
+  // Keeps keyboard and screen reader users at the new step.
+  useEffect(() => {
+    if (!typing) stage.current?.focus();
+  }, [step, index, typing]);
+  useEffect(() => {
+    if (step === "pressed" || step === "evidence") setText("");
+  }, [step, index]);
+
+  const turn = turns.at(-1);
+  const disputes = turns.filter((t) => t.disputed).length;
+  const send = () => text.trim() && onAnswer(text);
+  const dontKnow = (
+    <button className="quiet" onClick={() => dispatch({ type: "DONT_KNOW" })}>
+      I don't know
+    </button>
+  );
+
+  return (
+    <main className="demo">
+      <header>
+        <p>
+          Question {index + 1} of {QUESTIONS}
+        </p>
+        <Meter value={meter} caught={caught} />
+      </header>
+
+      <Lecturer>
+        <p className="small">
+          {card.title}: {card.label}
+          {isChanged(state, card) && <span className="stamp">CHANGED</span>}
+        </p>
+        <p>{card.question}</p>
+        {step === "pressed" && <p>{draft.press}</p>}
+      </Lecturer>
+
+      <section ref={stage} tabIndex={-1} aria-live="polite">
+        {typing && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send();
+            }}
+          >
+            {step === "pressed" && <p className="small">You said: “{draft.answers[0]}”</p>}
+            <label htmlFor="answer">Your answer, in your own words</label>
+            <textarea
+              id="answer"
+              key={`${index}-${step}-${card.id}`}
+              autoFocus
+              rows={3}
+              maxLength={MAX_ANSWER}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  send();
+                }
+              }}
+            />
+            <p className="small">
+              {text.length}/{MAX_ANSWER}
+            </p>
+            <div className="row">
+              <button type="submit" disabled={!text.trim()}>
+                Answer
+              </button>
+              <button type="button" className="quiet" onClick={() => dispatch({ type: "DONT_KNOW" })}>
+                I don't know
+              </button>
+            </div>
+          </form>
+        )}
+
+        {step === "reading" && <p>He reads your answer…</p>}
+
+        {step === "choices" && (
+          <div className="choices">
+            <p>Pick the answer you would give.</p>
+            {choices(state).map((choice) => (
+              <button key={choice} className="quiet" onClick={() => dispatch({ type: "CHOOSE", choice })}>
+                {choice}
+              </button>
+            ))}
+            {dontKnow}
+          </div>
+        )}
+
+        {step === "gamble" && draft.pending && (
+          <div className="gamble slam">
+            <p className="small">What you are saying</p>
+            <blockquote>{draft.pending.claim}</blockquote>
+            <div className="row">
+              <button onClick={() => dispatch({ type: "SURE" })}>I'm sure</button>
+              <button onClick={() => dispatch({ type: "THINK_SO" })}>I think so</button>
+              {!draft.corrected && (
+                <button className="quiet" onClick={() => dispatch({ type: "CORRECT" })}>
+                  That's not what I said
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {step === "evidence" && turn && (
+          <div className="slam">
+            <h2 className={`finding ${turn.finding}`}>{FINDING_NAMES[turn.finding]}</h2>
+            <div className="evidence">
+              <div>
+                <p className="small">You said</p>
+                {turn.answers.map((said, i) => (
+                  <blockquote key={i}>{said}</blockquote>
+                ))}
+              </div>
+              <div>
+                <p className="small">Your code says</p>
+                <CodeView path={card.path} start={card.start} code={currentCode(state, card)} highlight={[turn.line]} />
+              </div>
+            </div>
+            <Lecturer>
+              <p>{turn.reply}</p>
+            </Lecturer>
+            <div className="row">
+              <button onClick={() => dispatch({ type: "NEXT" })}>
+                {index + 1 < QUESTIONS ? "Next question" : "See your result"}
+              </button>
+              <button className="quiet" onClick={() => dispatch({ type: "DISPUTE" })}>
+                That's wrong
+              </button>
+            </div>
+            <p className="small">
+              {disputes === 0
+                ? "“That's wrong” strikes this question out, and he asks another one."
+                : "A second “That's wrong” leaves the run without a grade."}
+            </p>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

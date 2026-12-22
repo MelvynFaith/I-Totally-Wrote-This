@@ -1,0 +1,93 @@
+import { useEffect, useState, type Dispatch } from "react";
+import { ERROR_LINES } from "../../shared/lines.js";
+import type { Event, RunState } from "../core/reducer.js";
+import { Lecturer } from "../ui/bits.js";
+
+interface Props {
+  state: RunState;
+  dispatch: Dispatch<Event>;
+  onSample: () => void;
+  onBack: () => void;
+}
+
+export function ColdOpen({ state, dispatch, onSample, onBack }: Props) {
+  const { project, coldAnswer, cards, loadError, fileNames } = state;
+  const [text, setText] = useState("");
+  const [seconds, setSeconds] = useState(0);
+  const waiting = !cards.length && !loadError;
+
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, [waiting]);
+
+  if (loadError) {
+    return (
+      <main>
+        <h1 role="alert">{ERROR_LINES[loadError]}</h1>
+        <div className="row">
+          <button onClick={onSample}>Defend ours</button>
+          <button className="quiet" onClick={onBack}>
+            Try another link
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="cold">
+      {!project ? (
+        <p>Opening your repo…</p>
+      ) : (
+        <Lecturer>
+          <p>
+            So. <em>{project.name}</em>. You built this?
+          </p>
+          {coldAnswer !== null && <p>Good. Explain it.</p>}
+        </Lecturer>
+      )}
+
+      {project && coldAnswer === null && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (text.trim()) dispatch({ type: "COLD_ANSWER", text });
+          }}
+        >
+          <label htmlFor="cold">Your answer</label>
+          <input id="cold" autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={80} required />
+          <button type="submit">Say it</button>
+        </form>
+      )}
+
+      {coldAnswer !== null && cards.length > 0 && (
+        <div className="night-before">
+          <p>He waits.</p>
+          <h1>THE NIGHT BEFORE.</h1>
+          <button autoFocus onClick={() => dispatch({ type: "START_NIGHT" })}>
+            Open your laptop
+          </button>
+        </div>
+      )}
+
+      {waiting && (
+        <section aria-label="Reading your code">
+          <p>
+            Making questions from your code. This usually takes about 45 seconds. <strong>{seconds}s</strong>
+          </p>
+          <ul className="files" aria-hidden="true">
+            {fileNames.length > 0 &&
+              Array.from({ length: Math.min(6, fileNames.length) }, (_, i) => {
+                const at = (seconds + i) % fileNames.length;
+                return <li key={at}>{fileNames[at]}</li>;
+              })}
+          </ul>
+          {seconds >= 60 && <p role="alert">This is taking too long. Ours is ready now.</p>}
+          {seconds >= 20 && <button onClick={onSample}>Play ours while you wait</button>}
+        </section>
+      )}
+    </main>
+  );
+}
