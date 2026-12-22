@@ -25,13 +25,17 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
   useEffect(() => {
     if (typing) return;
     stage.current?.focus({ preventScroll: true });
-    stage.current?.scrollIntoView({ block: step === "evidence" ? "start" : "nearest" });
+    stage.current?.closest("main")?.scrollIntoView();
   }, [step, index, typing]);
   useEffect(() => {
     if (step === "pressed" || step === "evidence") setText("");
   }, [step, index]);
 
   const turn = turns.at(-1);
+  // Never use the pending judgement to choose a portrait.
+  const finding = step === "evidence" ? turn?.finding : undefined;
+  const mood = !finding ? "Idle" : caught ? "Objection" : finding === "right" ? "Smirk"
+    : ["wrong", "clown", "dodged"].includes(finding) ? "Sus" : "Idle";
   const before = tally(turns.slice(0, -1)).meter;
   const disputes = turns.filter((t) => t.disputed).length;
   const send = () => text.trim() && onAnswer(text);
@@ -52,7 +56,7 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
 
       <div className="asking">
         <div className="desk">
-          <LecturerDesk />
+          <LecturerDesk mood={mood} />
         </div>
         <Lecturer>
           <p className="small">

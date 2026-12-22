@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { changedCode } from "../../shared/change.js";
 import { FINDING_NAMES } from "../../shared/lines.js";
+import { OpenClownFace } from "../art/OpenClownFace.js";
 import { GradeBadge } from "../art/GradeBadge.js";
 import type { RunState } from "../core/reducer.js";
 import { codeLink, copyText, grade, headline, studyList, tally } from "../core/result.js";
@@ -28,7 +29,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
 
   const copy = () =>
-    navigator.clipboard.writeText(copyText(state)).then(
+    (navigator.clipboard?.writeText(copyText(state)) ?? Promise.reject()).then(
       () => setCopied("yes"),
       () => setCopied("no"),
     );
@@ -36,20 +37,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
   return (
     <main className="result">
       <section className="headline">
-        <p className="small">{project.name}</p>
-        {top && topCard && (
-          <>
-            <h2>{top.kind === "bluff" ? "Worst bluff" : "Best defence"}</h2>
-            <blockquote>{top.turn.answers.join(" … ")}</blockquote>
-            {topChanged && <p className="small">The line as it was after the 3 AM change:</p>}
-            <CodeView
-              path={topCard.path}
-              start={first}
-              code={(topChanged ? changedCode(topCard) : topCard.code).slice(first - topCard.start, last - topCard.start + 1)}
-              highlight={top.turn.lines}
-            />
-          </>
-        )}
+        <div className="record"><strong>I Totally Wrote This</strong><span>{project.name}</span></div>
         {letter ? (
           <div className="award slam">
             <div className="badge">
@@ -63,6 +51,19 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
           <h1>Too much in dispute to grade.</h1>
         )}
         <Meter value={meter} caught={caught} />
+        {top && topCard && (
+          <>
+            <h2>{top.kind === "bluff" ? "Worst bluff" : "Best defence"}</h2>
+            <blockquote>{top.turn.answers.join(" … ")}</blockquote>
+            {topChanged && <p className="small">The line as it was after the 3 AM change:</p>}
+            <CodeView
+              path={topCard.path}
+              start={first}
+              code={(topChanged ? changedCode(topCard) : topCard.code).slice(first - topCard.start, last - topCard.start + 1)}
+              highlight={top.turn.lines}
+            />
+          </>
+        )}
         {coldAnswer && <p>You said: “{coldAnswer}”</p>}
       </section>
 
@@ -95,7 +96,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
       </section>
 
       <section>
-        <h2>OpenClown's tricks: not real problems in your code</h2>
+        <h2 className="row"><OpenClownFace mood="NervousClown" />OpenClown's tricks: not real problems in your code</h2>
         <article className="card">
           <h3>The wrong summary: {lied.title}</h3>
           <p className="small">It would have told you: “{lied.wrongSummary}”</p>

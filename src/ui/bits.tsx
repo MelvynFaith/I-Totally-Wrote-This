@@ -1,3 +1,5 @@
+import gauge from "../art/assets/meter.png";
+import stamp from "../art/assets/caught.png";
 import type { CSSProperties, ReactNode } from "react";
 import { METER_MAX } from "../../shared/balance.js";
 
@@ -19,7 +21,7 @@ export function Meter({ value, caught, from }: { value: number; caught: boolean;
   return (
     <div className="meter">
       <span>
-        LARP meter {value}/{METER_MAX}
+        <img className="icon" src={gauge} alt="" /> LARP meter {value}/{METER_MAX}
       </span>
       <div className="track" role="meter" aria-label="LARP meter" aria-valuemin={0} aria-valuemax={METER_MAX} aria-valuenow={value}>
         <div
@@ -27,7 +29,7 @@ export function Meter({ value, caught, from }: { value: number; caught: boolean;
           style={{ width: percent(value), "--from": percent(from ?? value) } as CSSProperties}
         />
       </div>
-      {caught && <span className="stamp">CAUGHT</span>}
+      {caught && <img className="caught slam" src={stamp} alt="CAUGHT" />}
     </div>
   );
 }
