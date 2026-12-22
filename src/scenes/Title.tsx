@@ -1,3 +1,4 @@
+import { OpenClownFace } from "../art/OpenClownFace.js";
 import { TitleArt } from "../art/TitleArt.js";
 import { useState } from "react";
 import { SAMPLE_PROJECT } from "../../shared/sample.js";
@@ -11,10 +12,15 @@ export function Title({ onSample, onRepo }: { onSample: () => void; onRepo: (url
         <div>
           <TitleArt />
           <p className="story">AI built your project. At 5 AM, you have to explain it.</p>
-          <p>Spend the night reading code or ask OpenClown for shortcuts. One of its four answers is wrong.</p>
-          <p>Face three questions. Bluff and your own code can give you away.</p>
+          <p>Four hours to study. Three questions to survive. Read the code or trust OpenClown. One of its four summaries is wrong.</p>
         </div>
-        <BedroomNight />
+        <div className="bedroom">
+          <BedroomNight />
+          <div className="ping">
+            <OpenClownFace />
+            <span><strong>OpenClown</strong>just tell him you wrote it :)</span>
+          </div>
+        </div>
       </div>
       <div className="doors">
         <form

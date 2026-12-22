@@ -1,3 +1,4 @@
+import { Scorecard } from "../ui/Scorecard.js";
 import { useEffect, useRef, useState, type Dispatch } from "react";
 import { FINDING_NAMES } from "../../shared/lines.js";
 import { LecturerDesk } from "../art/LecturerDesk.js";
@@ -55,6 +56,7 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
         <p>
           Question {index + 1} of {QUESTIONS}
         </p>
+        <Scorecard state={state} />
         {step !== "evidence" && <Meter value={meter} caught={caught} />}
       </header>
 
@@ -130,6 +132,7 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
           <div className="gamble slam">
             <p className="small">What you are saying</p>
             <blockquote>{draft.pending.claim}</blockquote>
+            <p className="stakes">How sure are you? “I’m sure” earns more for a right answer and risks a bigger LARP jump for a bluff.</p>
             <div className="row">
               <button onClick={() => dispatch({ type: "SURE" })}>I'm sure</button>
               <button onClick={() => dispatch({ type: "THINK_SO" })}>I think so</button>

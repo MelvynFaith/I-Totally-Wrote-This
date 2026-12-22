@@ -1,3 +1,4 @@
+import { Scorecard, verdictText } from "../ui/Scorecard.js";
 import { useState } from "react";
 import { changedCode } from "../../shared/change.js";
 import { FINDING_NAMES } from "../../shared/lines.js";
@@ -27,13 +28,26 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
   const line = moved.change!.line - moved.start;
   const disputed = turns.filter((t) => t.disputed);
   const understood = turns.some((t) => t.cardId === moved.id && t.finding === "yesterday" && !t.disputed);
-  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
+  const [copy, setCopy] = useState<{ kind: "study" | "verdict"; fallback?: string } | null>(null);
 
-  const copy = () =>
-    (navigator.clipboard?.writeText(copyText(state)) ?? Promise.reject()).then(
-      () => setCopied("yes"),
-      () => setCopied("no"),
-    );
+  async function copyToClipboard(kind: "study" | "verdict") {
+    const text = kind === "study" ? copyText(state) : verdictText(state);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopy({ kind });
+    } catch {
+      setCopy({ kind, fallback: text });
+    }
+  }
+
+  const feedback = (kind: "study" | "verdict") => (
+    <span role="status">
+      {copy?.kind === kind && (copy.fallback
+        ? <textarea readOnly rows={kind === "study" ? 8 : 3} autoFocus onFocus={e => e.target.select()}
+            value={copy.fallback} aria-label={kind === "study" ? "Study list" : "Verdict"} />
+        : "Copied.")}
+    </span>
+  );
 
   return (
     <main className="result">
@@ -52,7 +66,9 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
         ) : (
           <h1>Too much in dispute to grade.</h1>
         )}
+        <Scorecard state={state} />
         <Meter value={meter} caught={caught} />
+        {coldAnswer && <p className="boast"><strong>“You built this?”</strong> “{coldAnswer}”</p>}
         {top && topCard && (
           <>
             <h2>{top.kind === "bluff" ? "Worst bluff" : "Best defence"}</h2>
@@ -66,8 +82,13 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
             />
           </>
         )}
-        {coldAnswer && <p>You said: “{coldAnswer}”</p>}
       </section>
+      <div className="row verdict-actions">
+        <button onClick={onAgain}>Play again</button>
+        <button className="quiet" onClick={() => copyToClipboard("verdict")}>Copy verdict</button>
+        {feedback("verdict")}
+        <small>Scores only. No code or answers.</small>
+      </div>
 
       <section>
         <h2>Study list: what you really didn't know</h2>
@@ -90,9 +111,8 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
         ))}
         {study.length > 0 && (
           <>
-            <button onClick={copy}>Copy study list</button>
-            <span role="status">{copied === "yes" && " Copied."}</span>
-            {copied === "no" && <textarea readOnly rows={8} value={copyText(state)} aria-label="Study list" />}
+            <button onClick={() => copyToClipboard("study")}>Copy study list</button>
+            {feedback("study")}
           </>
         )}
       </section>
@@ -126,7 +146,6 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
       </section>
 
       <footer className="row">
-        <button onClick={onAgain}>Play again</button>
         <button className="quiet" onClick={onTitle}>
           Try another repo
         </button>

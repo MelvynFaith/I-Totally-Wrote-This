@@ -94,7 +94,6 @@ blockquote { margin: 0.5rem 0; padding-left: 0.75rem; border-left: 4px solid var
 .wake { display: grid; gap: 1rem; align-items: center; }
 @media (min-width: 48rem) { .wake { grid-template-columns: 16rem 1fr; } }
 .message { display: flex; gap: 0.75rem; align-items: flex-start; }
-.message svg { width: 40px !important; flex: none; margin-top: 1rem; }
 .message .speech { flex: 1; min-width: 0; }
 
 /* The catch: the strongest thing on screen. */
@@ -183,7 +182,6 @@ input, textarea { background: #0f0e19; border-radius: 2px; }
 .title > .small { text-align: center; }
 .wake h1 { font: bold clamp(2rem,5vw,3rem)/1 var(--mono); margin: 0; color: var(--accent); }
 .wake p { margin: .5rem 0; }
-.wake progress { display: block; width: 100%; accent-color: var(--accent); }
 .wake strong { font: bold .875rem var(--mono); }
 .banner { display: flex; gap: 1rem; align-items: center; background: #351d2d; margin-block: 1.5rem; box-shadow: 0 5px #932c40; }
 .banner strong { color: var(--bad); }
@@ -298,3 +296,48 @@ footer { padding: 1rem 0; }
 }
 @keyframes underline { from { background-color: transparent; box-shadow: inset 0 0 var(--tone); } }
 @keyframes punch { 40% { transform: scaleY(1.22); } }
+
+/* The same three marks follow the player from the desk to the report. */
+.rounds { display: flex; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.rounds li {
+  display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+  color: var(--dim); background: #100f1c; font: bold .875rem var(--mono);
+  padding: .5rem .65rem; border: 2px solid var(--edge); min-width: 5rem;
+}
+.rounds li[aria-current] { color: var(--accent); border-color: currentColor; }
+.rounds b { font-size: 1rem; color: var(--text); }
+.rounds .gain { color: var(--good); }
+.rounds .loss { color: var(--bad); }
+.headline .rounds { margin-bottom: .75rem; }
+.headline .rounds li { flex: 1; }
+.boast { color: var(--dim); border-top: 2px dashed var(--edge); padding-top: 1rem; }
+.boast strong { color: var(--text); margin-right: .5rem; }
+.verdict-actions small, .stakes { color: var(--dim); }
+.verdict-actions span:has(textarea) { width: 100%; }
+.verdict-actions span:empty { display: none; }
+.gamble .small { margin-top: 0; color: var(--accent); font-weight: 700; }
+.gamble { padding: 1.25rem; }
+@media (max-width: 54rem) {
+  .demo header { gap: .6rem; }
+  .demo header .meter { width: 100%; }
+}
+@media (max-width: 32rem) {
+  .rounds { flex: 1 0 100%; }
+  .rounds li { flex: 1; min-width: 0; gap: .15rem; padding: .4rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rounds b { animation: hit .32s .36s backwards; }
+}
+
+/* Incoming message on the title illustration. */
+.bedroom { position: relative; padding-bottom: 1.5rem; }
+.ping {
+  display: flex; align-items: center; gap: .75rem; position: absolute; left: 5%; bottom: 0;
+  padding: .5rem .9rem .5rem .5rem; max-width: 90%; background: #1f1c31;
+  border: 2px solid #7d77a6; box-shadow: 0 4px #08070d; font-size: .9rem;
+}
+.ping strong { display: block; color: var(--accent); font: bold .85rem/1.5 var(--mono); }
+.ping .clown { width: 2.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .ping { animation: enter .26s .35s backwards; }
+}
