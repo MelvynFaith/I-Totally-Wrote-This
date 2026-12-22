@@ -102,7 +102,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
           </p>
         )}
         <Scorecard state={state} />
-        <Meter value={meter} caught={caught} />
+        <Meter value={meter} from={0} caught={caught} />
         {coldAnswer && <p className="boast"><strong>“You built this?”</strong> “{coldAnswer}”</p>}
         {top && topCard && (
           <>

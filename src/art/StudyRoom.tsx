@@ -97,6 +97,12 @@ export const StudyRoom = memo(function StudyRoom() {
       <path fill={INK.gold} d="M62 130h25v4H77v2h-7v-2h-8z"/>
       <path fill="#bd6651" d="M71 115h7v5h4v4h3v4h3v3H61v-3h3v-4h3v-4h4z"/>
       <path fill="#f9ae67" d="M71 116h6v2h-6zM64 128h21v2H64z"/>
+      <g className="lamp-dust" fill={INK.cream}>
+        {[56, 63, 69, 72, 79, 85, 92].map((x, i) => (
+          <rect key={x} x={x} y={173 - (i * 7) % 14} width="1" height="1"
+            style={{ animationDelay: `-${i * 1.7}s` }} />
+        ))}
+      </g>
       {/* Stacked notebooks and pencil */}
       <path fill="#241d34" d="M51 186h52v7H51zM58 179h40v7H58z"/>
       <path fill="#c48e74" d="M53 187h47v3H53zM60 180h35v3H60z"/>

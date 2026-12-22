@@ -21,11 +21,11 @@
 .night :is(section,.message,button) { scroll-margin-top: 5rem; }
 .night .cards button span { display: block; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
-  .time-slots .empty { animation: spend-slot .38s ease-out; }
+  .time-slots .empty { animation: spend-slot .28s ease-out backwards; }
   .time-labels .spent { animation: spend-cost .34s ease-out; }
 }
 @keyframes spend-slot {
-  from { background: var(--bad); }
+  from { background: var(--accent); }
   45% { background: var(--bad); transform: scaleY(.1); }
 }
 @keyframes spend-cost {

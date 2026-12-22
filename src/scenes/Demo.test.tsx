@@ -32,6 +32,12 @@ test("impacts stay on evidence and the heavy reaction plays only on first captur
   expect(view()).not.toContain("data-impact");
   act({ type: "SURE" });
   expect(view()).toContain('data-impact="win"');
+  expect(view()).toContain('data-motion="down"');
+  expect(view()).toContain('class="meter-sparks"');
+
+  state = start;
+  act({ type: "DONT_KNOW" });
+  expect(view()).not.toContain("meter-sparks");
 
   state = start;
   for (const expected of ["miss", "caught", null]) {
@@ -40,8 +46,13 @@ test("impacts stay on evidence and the heavy reaction plays only on first captur
     expect(view()).toContain("Idle.gif");
     act({ type: "SURE" });
     expect(view()).toContain(expected === "caught" ? "Objection.gif" : "Angry.gif");
-    if (expected) expect(view()).toContain(`data-impact="${expected}"`);
-    else expect(view()).not.toContain("data-impact");
+    if (expected) {
+      expect(view()).toContain(`data-impact="${expected}"`);
+      expect(view()).toContain('data-motion="up"');
+    } else {
+      expect(view()).not.toContain("data-impact");
+      expect(view()).not.toContain("meter-sparks");
+    }
     act({ type: "NEXT" });
   }
 });

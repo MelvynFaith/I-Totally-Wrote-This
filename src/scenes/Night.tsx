@@ -104,7 +104,9 @@ export function Night({ state, dispatch, warn = true }: { state: RunState; dispa
           aria-valuemax={NIGHT_MINUTES} aria-valuenow={left} aria-valuetext={`${left} minutes`}>
           {Array.from({ length: NIGHT_MINUTES / ASK_COST }, (_, i) => {
             const end = (i + 1) * ASK_COST;
-            return <i key={i} className={end > left ? "empty" : end > left - preview ? "pending" : undefined} />;
+            const spent = justSpent && end > left && end <= left + cost;
+            return <i key={i} className={end > left ? "empty" : end > left - preview ? "pending" : undefined}
+              style={spent ? { animationDelay: `${(left + cost - end) / ASK_COST * 45}ms` } : undefined} />;
           })}
         </div>
       </div>
