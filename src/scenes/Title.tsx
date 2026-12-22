@@ -17,7 +17,7 @@ export function Title({ onSample, onRepo }: { onSample: () => void; onRepo: (url
       <TitleArt />
       {!custom ? (
         <>
-          <p className="premise">AI built your project.<br />At <strong>5 AM</strong>, you have to explain it.</p>
+          <p className="premise">AI built your project.<br />At <strong>9 AM</strong>, you have to explain it.</p>
           <div className="start-menu">
             <button onClick={onSample}>No repo? Defend ours.</button>
             <button className="quiet" onClick={() => setCustom(true)}>Defend my repo</button>

@@ -98,7 +98,7 @@ export function Night({ state, dispatch, warn = true }: { state: RunState; dispa
         <BedroomNight hour={minute >= NIGHT_MINUTES ? 5 : changed ? 3 : 1} />
         <div>
           <h1>{left ? "One night left" : "Demo time"}</h1>
-          <p>The demo is at 5 AM. Time moves only when you act.</p>
+          <p>The demo is at 9 AM. You can stay awake until 5. Time moves only when you act.</p>
           <strong>OpenClown wrote your code. {warn && CLOWN_WARNING}</strong>
         </div>
       </header>
@@ -106,7 +106,7 @@ export function Night({ state, dispatch, warn = true }: { state: RunState; dispa
         <div className="time-labels">
           <strong>{clock(minute)}</strong>
           <span key={minute} className={justSpent && !preview ? "spent" : undefined}>
-            {preview ? `→ ${clock(minute + preview)}` : justSpent ? `−${cost} min` : "Demo 5 AM"}
+            {preview ? `→ ${clock(minute + preview)}` : justSpent ? `−${cost} min` : "Awake until 5 AM"}
           </span>
           <span role="status">{left ? `${left} min left` : "Time’s up"}</span>
         </div>
