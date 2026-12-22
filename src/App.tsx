@@ -1,4 +1,4 @@
-import { Component, useEffect, useReducer, useRef, type ReactNode } from "react";
+import { Component, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { SAMPLE_CARDS, SAMPLE_PROJECT } from "../shared/sample.js";
 import { ApiFailure, fetchCards, fetchProject, judge } from "./api.js";
 import { judgeRequest } from "./core/demo.js";
@@ -8,6 +8,8 @@ import { Demo } from "./scenes/Demo.js";
 import { Night } from "./scenes/Night.js";
 import { Result } from "./scenes/Result.js";
 import { Title } from "./scenes/Title.js";
+import { loadSettings, MODES, saveSettings, type Settings as Choice } from "./settings.js";
+import { Settings } from "./ui/Settings.js";
 import "./styles.css";
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
@@ -16,6 +18,18 @@ function Game() {
   const [state, dispatch] = useReducer(reducer, initialState);
   // Each load gets a new number, so replies for an abandoned run are dropped.
   const run = useRef(0);
+  const [settings, setSettings] = useState(loadSettings);
+  const [panelOpen, setPanelOpen] = useState(false);
+  // Fixed when a run starts, so a change in the panel waits for the next one.
+  const [mode, setMode] = useState(settings.mode);
+  const choose = (next: Choice) => {
+    setSettings(next);
+    saveSettings(next);
+  };
+  const newRun = () => {
+    setMode(settings.mode);
+    return ++run.current;
+  };
 
   const playing = state.scene === "cold" || state.scene === "night" || state.scene === "demo";
   useEffect(() => {
@@ -29,10 +43,10 @@ function Game() {
   }, [state.scene]);
 
   const playSample = () =>
-    dispatch({ type: "LOAD_SAMPLE", runId: ++run.current, seed: newSeed(), project: SAMPLE_PROJECT, cards: SAMPLE_CARDS });
+    dispatch({ type: "LOAD_SAMPLE", runId: newRun(), seed: newSeed(), project: SAMPLE_PROJECT, cards: SAMPLE_CARDS });
 
   async function playRepo(url: string) {
-    const runId = ++run.current;
+    const runId = newRun();
     dispatch({ type: "LOAD_REPO", runId, seed: newSeed() });
     try {
       const found = await fetchProject(url);
@@ -61,24 +75,34 @@ function Game() {
     dispatch({ type: "TO_TITLE" });
   };
 
-  switch (state.scene) {
+  function scene() {
+    switch (state.scene) {
     case "title":
       return <Title onSample={playSample} onRepo={playRepo} />;
     case "cold":
       return <ColdOpen key={state.runId} state={state} dispatch={dispatch} onSample={playSample} onBack={toTitle} />;
     case "night":
-      return <Night state={state} dispatch={dispatch} />;
+      return <Night state={state} dispatch={dispatch} warn={mode !== "thesis"} />;
     case "demo":
-      return <Demo state={state} dispatch={dispatch} onAnswer={answer} />;
+      return <Demo state={state} dispatch={dispatch} onAnswer={answer} limit={MODES[mode].seconds} paused={panelOpen} />;
     case "result":
       return (
         <Result
           state={state}
-          onAgain={() => dispatch({ type: "RESTART", runId: ++run.current, seed: newSeed() })}
+          onAgain={() => dispatch({ type: "RESTART", runId: newRun(), seed: newSeed() })}
           onTitle={toTitle}
         />
       );
+    }
   }
+
+  // The button comes after the scene, so it is last in keyboard order.
+  return (
+    <>
+      {scene()}
+      <Settings settings={settings} onChange={choose} onOpen={setPanelOpen} onQuit={playing ? toTitle : undefined} />
+    </>
+  );
 }
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
