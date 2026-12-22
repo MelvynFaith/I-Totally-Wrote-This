@@ -41,9 +41,9 @@ button.big { padding: 1.5rem 1rem; }
 
 .speech strong:first-child { display: block; color: var(--dim); }
 .speech p { margin: 0.4rem 0; }
-.lecturer { border-left: 6px solid var(--text); margin: 1rem 0; }
+.lecturer { border-color: var(--text); margin: 1rem 0; }
 .lecturer > p:not(.small) { font-size: 1.15rem; }
-.chat .speech { border-left: 6px solid var(--accent); }
+.chat .speech { border-color: var(--accent); }
 
 .night-before { background: #000; text-align: center; padding: 3rem 1rem; margin-top: 1.5rem; }
 .files { list-style: none; padding: 0; min-height: 9rem; font: 0.85rem var(--mono); color: var(--dim); }
