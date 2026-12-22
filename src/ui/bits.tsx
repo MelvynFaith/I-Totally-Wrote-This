@@ -3,10 +3,10 @@ import stamp from "../art/assets/caught.png";
 import type { CSSProperties, ReactNode } from "react";
 import { METER_MAX } from "../../shared/balance.js";
 
-export function Lecturer({ children }: { children: ReactNode }) {
+export function Lecturer({ children, name = "Lecturer" }: { children: ReactNode; name?: string }) {
   return (
     <div className="speech lecturer">
-      <strong>Lecturer</strong>
+      <strong>{name}</strong>
       {children}
     </div>
   );

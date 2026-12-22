@@ -1,6 +1,7 @@
 import { Scorecard } from "../ui/Scorecard.js";
 import { Fragment, useEffect, useRef, useState, type Dispatch } from "react";
 import { FINDING_NAMES } from "../../shared/lines.js";
+import { PERSONAS } from "../../shared/personas.js";
 import { LecturerDesk } from "../art/LecturerDesk.js";
 import { choices, currentCard, currentCode, isChanged, MAX_ANSWER, QUESTIONS } from "../core/demo.js";
 import type { Event, RunState } from "../core/reducer.js";
@@ -58,6 +59,7 @@ interface Props {
 export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: Props) {
   const { step, draft, index, turns } = state;
   const card = currentCard(state);
+  const lecturer = state.persona === "dry" ? undefined : PERSONAS[state.persona].name;
   const { meter, caught } = tally(turns);
   const [text, setText] = useState("");
   const stage = useRef<HTMLElement>(null);
@@ -146,7 +148,7 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
           {impact && <Burst />}
           <LecturerDesk mood={mood} />
         </div>
-        <Lecturer>
+        <Lecturer name={lecturer}>
           <p className="small">
             {card.title}: {card.label}
             {isChanged(state, card) && <span className="stamp">CHANGED</span>}
@@ -259,7 +261,7 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
               <Meter value={meter} from={before.meter} caught={caught} />
               <strong>{delta === 0 ? "no change" : `${delta > 0 ? "+" : ""}${delta}`}</strong>
             </div>
-            <Lecturer>
+            <Lecturer name={lecturer}>
               <p>{turn.reply}</p>
               {aside && <p>{aside}</p>}
             </Lecturer>

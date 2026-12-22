@@ -1,8 +1,12 @@
+import { personaOf } from "../shared/personas.js";
+import type { Persona } from "../shared/types.js";
+
 export type Mode = "chill" | "normal" | "thesis";
 
 export interface Settings {
   mode: Mode;
   sound: boolean;
+  persona: Persona;
 }
 
 export const MODES: Record<Mode, { name: string; line: string; seconds: number }> = {
@@ -11,7 +15,7 @@ export const MODES: Record<Mode, { name: string; line: string; seconds: number }
   thesis: { name: "Thesis defence", line: "30 seconds per answer, and no warning that one summary is wrong.", seconds: 30 },
 };
 
-const DEFAULTS: Settings = { mode: "normal", sound: true };
+const DEFAULTS: Settings = { mode: "normal", sound: true, persona: "dry" };
 const KEY = "i-totally-wrote-this:settings";
 
 /** Saved text can be missing, damaged or from another version. */
@@ -21,6 +25,7 @@ export function parseSettings(text: string | null): Settings {
     return {
       mode: Object.hasOwn(MODES, raw.mode) ? (raw.mode as Mode) : DEFAULTS.mode,
       sound: typeof raw.sound === "boolean" ? raw.sound : DEFAULTS.sound,
+      persona: personaOf(raw.persona),
     };
   } catch {
     return DEFAULTS;

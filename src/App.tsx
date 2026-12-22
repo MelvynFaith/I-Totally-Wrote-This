@@ -53,11 +53,11 @@ function Game() {
   }, [state, settings.sound]);
 
   const playSample = () =>
-    dispatch({ type: "LOAD_SAMPLE", runId: newRun(), seed: newSeed(), project: SAMPLE_PROJECT, cards: SAMPLE_CARDS });
+    dispatch({ type: "LOAD_SAMPLE", runId: newRun(), seed: newSeed(), persona: settings.persona, project: SAMPLE_PROJECT, cards: SAMPLE_CARDS });
 
   async function playRepo(url: string) {
     const runId = newRun();
-    dispatch({ type: "LOAD_REPO", runId, seed: newSeed() });
+    dispatch({ type: "LOAD_REPO", runId, seed: newSeed(), persona: settings.persona });
     try {
       const found = await fetchProject(url);
       if (run.current !== runId) return;
@@ -74,7 +74,7 @@ function Game() {
     const event = { type: "SUBMIT", text } as const;
     const sent = reducer(state, event);
     if (sent === state) return;
-    const request = judgeRequest(state, text);
+    const request = judgeRequest(state, text, state.persona);
     dispatch(event);
     const { runId, seq } = sent;
     const reading = await judge(request);
@@ -100,7 +100,7 @@ function Game() {
       return (
         <Result
           state={state}
-          onAgain={() => dispatch({ type: "RESTART", runId: newRun(), seed: newSeed() })}
+          onAgain={() => dispatch({ type: "RESTART", runId: newRun(), seed: newSeed(), persona: settings.persona })}
           onTitle={toTitle}
         />
       );

@@ -4,11 +4,13 @@ import { countdown, MODES, parseSettings } from "../src/settings.js";
 afterEach(() => vi.useRealTimers());
 
 test("missing or damaged settings fall back to normal with sound", () => {
-  const fallback = { mode: "normal", sound: true };
+  const fallback = { mode: "normal", sound: true, persona: "dry" };
   for (const text of [null, "", "nonsense", "null", "{}", '{"mode":"toString","sound":"no"}']) {
     expect(parseSettings(text)).toEqual(fallback);
   }
-  expect(parseSettings('{"mode":"thesis","sound":false}')).toEqual({ mode: "thesis", sound: false });
+  // Settings saved before there were lecturers keep their mode and sound.
+  expect(parseSettings('{"mode":"thesis","sound":false}')).toEqual({ mode: "thesis", sound: false, persona: "dry" });
+  expect(parseSettings('{"mode":"chill","sound":true,"persona":"bro"}').persona).toBe("bro");
 });
 
 test("each mode has its time limit", () => {

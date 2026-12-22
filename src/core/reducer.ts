@@ -1,4 +1,4 @@
-import type { ApiErrorCode, Card, Confidence, Finding, Project, Reading } from "../../shared/types.js";
+import type { ApiErrorCode, Card, Confidence, Finding, Project, Reading, Persona } from "../../shared/types.js";
 import { choose, correct, dispute, dontKnow, freshDraft, gamble, nextQuestion, readingArrived, readingFailed, submit } from "./demo.js";
 import { act, goToDemo } from "./night.js";
 import { canPlay, setup } from "./setup.js";
@@ -37,6 +37,8 @@ export interface LogEntry {
 export interface RunState {
   runId: number;
   seed: number;
+  /** Who asks the questions. Changes his words only, never a finding, a score or a card. */
+  persona: Persona;
   scene: Scene;
   project: Project | null;
   fileNames: string[];
@@ -63,8 +65,8 @@ export interface RunState {
 }
 
 export type Event =
-  | { type: "LOAD_SAMPLE"; runId: number; seed: number; project: Project; cards: Card[] }
-  | { type: "LOAD_REPO"; runId: number; seed: number }
+  | { type: "LOAD_SAMPLE"; runId: number; seed: number; persona?: Persona; project: Project; cards: Card[] }
+  | { type: "LOAD_REPO"; runId: number; seed: number; persona?: Persona }
   | { type: "PROJECT_ARRIVED"; runId: number; project: Project; fileNames: string[] }
   | { type: "CARDS_ARRIVED"; runId: number; cards: Card[] }
   | { type: "LOAD_FAILED"; runId: number; code: ApiErrorCode }
@@ -78,11 +80,12 @@ export type Event =
   | { type: "READING_FAILED"; runId: number; seq: number }
   | { type: "CHOOSE"; choice: string }
   | { type: "SURE" | "THINK_SO" | "CORRECT" | "DISPUTE" | "NEXT" | "TO_TITLE" }
-  | { type: "RESTART"; runId: number; seed: number };
+  | { type: "RESTART"; runId: number; seed: number; persona?: Persona };
 
 export const initialState: RunState = {
   runId: 0,
   seed: 0,
+  persona: "dry",
   scene: "title",
   project: null,
   fileNames: [],
@@ -117,9 +120,9 @@ export function reducer(state: RunState, event: Event): RunState {
 
   switch (event.type) {
     case "LOAD_SAMPLE":
-      return deal({ ...initialState, runId: event.runId, seed: event.seed, scene: "cold", project: event.project }, event.cards);
+      return deal({ ...initialState, runId: event.runId, seed: event.seed, persona: event.persona ?? "dry", scene: "cold", project: event.project }, event.cards);
     case "LOAD_REPO":
-      return { ...initialState, runId: event.runId, seed: event.seed, scene: "cold" };
+      return { ...initialState, runId: event.runId, seed: event.seed, persona: event.persona ?? "dry", scene: "cold" };
     case "PROJECT_ARRIVED":
       return loading(event) ? { ...state, project: event.project, fileNames: event.fileNames } : state;
     case "CARDS_ARRIVED":
@@ -141,13 +144,13 @@ export function reducer(state: RunState, event: Event): RunState {
     case "SUBMIT":
       return answering ? submit(state, event.text) : state;
     case "DONT_KNOW":
-      return answering || (scene === "demo" && step === "choices") ? dontKnow(state) : state;
+      return answering || (scene === "demo" && step === "choices") ? dontKnow(state, state.persona) : state;
     case "READING_ARRIVED":
-      return awaited(event) ? readingArrived(state, event.reading) : state;
+      return awaited(event) ? readingArrived(state, event.reading, state.persona) : state;
     case "READING_FAILED":
       return awaited(event) ? readingFailed(state) : state;
     case "CHOOSE":
-      return scene === "demo" && step === "choices" ? choose(state, event.choice) : state;
+      return scene === "demo" && step === "choices" ? choose(state, event.choice, state.persona) : state;
     case "SURE":
     case "THINK_SO":
       return scene === "demo" && step === "gamble" ? gamble(state, event.type === "SURE" ? "sure" : "think") : state;
@@ -159,7 +162,7 @@ export function reducer(state: RunState, event: Event): RunState {
       return scene === "demo" && step === "evidence" ? nextQuestion(state) : state;
     case "RESTART":
       if (scene !== "result") return state;
-      return deal({ ...initialState, runId: event.runId, seed: event.seed, scene: "cold", project: state.project }, state.deck);
+      return deal({ ...initialState, runId: event.runId, seed: event.seed, persona: event.persona ?? "dry", scene: "cold", project: state.project }, state.deck);
     case "TO_TITLE":
       return { ...initialState, runId: state.runId };
   }
