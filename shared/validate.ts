@@ -37,12 +37,14 @@ export function checkReading(raw: any, request: JudgeRequest): Reading | null {
   if (match === "clown" && request.clownAnswer === null) return null;
   const isWrong = match === "old" || match === "clown" || match === "other";
   const canPress = match === "vague" || match === "partial";
+  // Before the press, a reply to an unfinished answer tends to give the rest away.
+  const mayReply = !(canPress && request.earlier === null) && !(isWrong && PRAISE.test(raw.reply));
   return {
     claim: raw.claim,
     match,
     playerQuote,
     codeLine: line,
-    reply: speakable(raw.reply) && !(isWrong && PRAISE.test(raw.reply)) ? raw.reply : "",
+    reply: mayReply && speakable(raw.reply) ? raw.reply : "",
     press: canPress && speakable(raw.press) ? raw.press : null,
   };
 }
@@ -83,6 +85,9 @@ function shrinkEdit(text: string, from: string, to: string): { from: string; to:
 /** "FAILED, because of x" and "FAILED, because of y" are the same outcome. */
 const outcome = (answer: string) => answer.replace(/[\s,.;]*(\b(because|since|as)\b.*)?$/is, "");
 
+/** Switching a condition off makes later lines run on impossible values, so its new answer is a guess. */
+const SWITCHED_OFF = /^\W*((else\s+)?if\W*)?(true|false)\W*$/i;
+
 function checkChange(raw: any, card: Card): Change | null {
   if (!raw || !card.keyLines.includes(raw.line)) return null;
   const { line, newAnswer } = raw;
@@ -90,6 +95,7 @@ function checkChange(raw: any, card: Card): Change | null {
   const { from, to } = shrinkEdit(card.code[line - card.start]!, raw.from, raw.to);
   if (!isText(from) || !withinLimit(newAnswer, WORDS.answer)) return null;
   if (card.code[line - card.start]!.split(from).length !== 2) return null;
+  if (SWITCHED_OFF.test(to)) return null;
   if (to === from || to.length > MAX_EDIT || /[\r\n]/.test(to) || sameText(outcome(newAnswer), outcome(card.answer))) return null;
   return { line, from, to, newAnswer };
 }

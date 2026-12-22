@@ -69,6 +69,8 @@ test.each([
   ["to spans lines", { to: "80\n" }],
   ["to is too long", { to: "8".repeat(61) }],
   ["the answer does not change", { newAnswer: "nothing." }],
+  ["the condition is switched off", { from: "if (total >= 50)", to: "if (false)" }],
+  ["the condition is replaced by true", { from: "total >= 50", to: "true" }],
   ["only the reason changes", { newAnswer: "Nothing, because 60 is less than 80." }],
 ])("removes the change but keeps the card: %s", (_name, broken) => {
   const [card] = check({ ...raw, keyLines: [2, 3], change: { ...change, ...broken } });
