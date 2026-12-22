@@ -52,6 +52,33 @@ test("a stalled try is abandoned and repeated within the time limit", async () =
   expect(calls).toBe(2);
 });
 
+test("after a 429 the retry waits, and gives up if the time runs out first", async () => {
+  vi.stubEnv("LLM_API_KEY_2", "");
+  vi.useFakeTimers();
+  try {
+    const statuses = [429, 200, 429];
+    const fake = vi.fn(async () =>
+      Response.json({ choices: [{ message: { content: '{"ok":true}' } }] }, { status: statuses.shift() }),
+    );
+    vi.stubGlobal("fetch", fake);
+    const time = new AbortController();
+    const options = { maxTokens: 10, signal: time.signal, retries: 1 };
+    const first = askJson("system", "user", options);
+    await vi.advanceTimersByTimeAsync(4_900);
+    expect(fake).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(await first).toEqual({ ok: true });
+
+    const second = askJson("system", "user", options).catch((error: Error) => error.message);
+    await vi.advanceTimersByTimeAsync(100);
+    time.abort();
+    expect(await second).toBe("provider 429");
+    expect(fake).toHaveBeenCalledTimes(3);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 test("a provider error never switches keys", async () => {
   expect(await ask("second", 500)).toEqual({ keys: ["Bearer first"], outcome: "provider 500" });
 });

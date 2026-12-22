@@ -8,6 +8,9 @@ interface Options {
   tryMs?: number;
 }
 
+/** A refused call that is repeated at once only uses up more of the limit. */
+const LIMIT_WAIT_MS = 5_000;
+
 export async function askJson(system: string, user: string, options: Options): Promise<any> {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -17,6 +20,13 @@ export async function askJson(system: string, user: string, options: Options): P
       return await askOnce(system, user, { ...options, signal });
     } catch (error) {
       if (attempt >= options.retries || options.signal.aborted) throw error;
+      if (error instanceof Error && error.message === "provider 429") {
+        await new Promise<void>((done) => {
+          setTimeout(done, LIMIT_WAIT_MS);
+          options.signal.addEventListener("abort", () => done(), { once: true });
+        });
+        if (options.signal.aborted) throw error;
+      }
     }
   }
 }
