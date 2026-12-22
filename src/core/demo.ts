@@ -85,7 +85,7 @@ export function readingArrived(state: RunState, reading: Reading): RunState {
       return record(next, { claim, line, reply: reply || REPLY_LINES.dodged, finding: "dodged", confidence: null });
     }
   }
-  const finding = match === "vague" || match === "partial" ? "half" : findingFor(state, card, match);
+  const finding = match === "partial" ? "half" : findingFor(state, card, match);
   const pending = { claim, line, finding, reply: reply || REPLY_LINES[finding] };
   return { ...next, step: "gamble", draft: { ...state.draft, pending } };
 }

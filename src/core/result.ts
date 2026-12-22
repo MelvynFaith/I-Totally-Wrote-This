@@ -37,7 +37,7 @@ export interface StudyItem {
 
 /** What the player did not know, always described from the original code. */
 export function studyList(state: RunState): StudyItem[] {
-  return state.cards.flatMap((card) => {
+  return state.cards.flatMap<StudyItem>((card) => {
     const turn = state.turns.find((t) => t.cardId === card.id) ?? null;
     if (!turn) return [{ card, turn }];
     const known = turn.disputed || turn.finding === "right" || turn.finding === "yesterday";
