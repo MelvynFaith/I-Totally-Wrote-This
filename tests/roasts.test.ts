@@ -7,10 +7,11 @@ const found = (text: string, fileNames: string[] = ["src/a.ts"], readme: string 
   fileNames,
   readme,
 });
-const only = (...args: Parameters<typeof found>) => roasts(found(...args)).slice(0, -WAITING_LINES.length);
+const only = (...args: Parameters<typeof found>) => roasts(found(...args)).slice(0, -WAITING_LINES.length - 1);
 
-test("nothing to say falls back to the waiting lines", () => {
-  expect(roasts(found("const a = 1;"))).toEqual(WAITING_LINES);
+test("with nothing to tease, only the totals and the waiting lines are left", () => {
+  const totals = "I opened 1 file, 2 lines. Point to one you remember writing.";
+  expect(roasts(found("const a = 1;\nconst b = 2;\n"))).toEqual([totals, ...WAITING_LINES]);
 });
 
 test("counts across the opened files, in the singular too", () => {

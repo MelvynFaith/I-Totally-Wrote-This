@@ -29,11 +29,15 @@ export function roasts({ fileNames, files, readme }: Pick<ProjectResponse, "file
   const todos = count(/\bTODO\b/g);
   if (todos > 0) lines.push(`${plural(todos, "TODO")} in the files I opened. Today would be good.`);
 
-  const longest = Math.max(0, ...files.map((file) => file.text.trimEnd().split("\n").length));
+  const lengths = files.map((file) => file.text.trimEnd().split("\n").length);
+  const longest = Math.max(...lengths);
   if (longest >= LONG_FILE) lines.push(`One file I opened has ${longest} lines. I hope you brought water.`);
 
   const silent = count(/\bcatch\s*(\([^)]*\))?\s*\{\s*\}/g);
   if (silent > 0) lines.push(`${plural(silent, "empty catch block")} in the files I opened. What you don't know can't hurt you.`);
+
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+  lines.push(`I opened ${plural(files.length, "file")}, ${plural(total, "line")}. Point to one you remember writing.`);
 
   return [...lines, ...WAITING_LINES];
 }
