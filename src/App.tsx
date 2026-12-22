@@ -1,6 +1,7 @@
 import { Component, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { SAMPLE_CARDS, SAMPLE_PROJECT } from "../shared/sample.js";
 import { ApiFailure, fetchCards, fetchProject, judge } from "./api.js";
+import { cue } from "./core/cue.js";
 import { judgeRequest } from "./core/demo.js";
 import { roasts } from "./core/roasts.js";
 import { initialState, reducer } from "./core/reducer.js";
@@ -10,6 +11,7 @@ import { Night } from "./scenes/Night.js";
 import { Result } from "./scenes/Result.js";
 import { Title } from "./scenes/Title.js";
 import { loadSettings, MODES, saveSettings, type Settings as Choice } from "./settings.js";
+import { play } from "./sound.js";
 import { Settings } from "./ui/Settings.js";
 import "./styles.css";
 
@@ -43,6 +45,12 @@ function Game() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [state.scene]);
+  const last = useRef(state);
+  useEffect(() => {
+    const sound = cue(last.current, state);
+    last.current = state;
+    if (sound && settings.sound) play(sound);
+  }, [state, settings.sound]);
 
   const playSample = () =>
     dispatch({ type: "LOAD_SAMPLE", runId: newRun(), seed: newSeed(), project: SAMPLE_PROJECT, cards: SAMPLE_CARDS });
