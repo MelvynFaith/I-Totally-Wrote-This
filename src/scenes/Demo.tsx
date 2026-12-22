@@ -93,6 +93,26 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
     );
   }, [typing, step, index, card.id, limit, paused]);
 
+  // Three remarks while he waits for an answer. None of them costs anything.
+  const [nudge, setNudge] = useState<string | null>(null);
+  useEffect(() => setNudge(null), [step, index, card.id]);
+  useEffect(() => {
+    if (!typing) return;
+    const back = () => {
+      if (document.visibilityState === "visible") setNudge("Welcome back. What did the AI say?");
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [typing]);
+  useEffect(() => {
+    if (!typing || text || paused) return;
+    const idle = setTimeout(
+      () => setNudge(`Take your time. It's only ${state.project?.sample ? "the whole grade" : "your own code"}.`),
+      20_000,
+    );
+    return () => clearTimeout(idle);
+  }, [typing, step, index, card.id, text, paused]);
+
   const turn = turns.at(-1);
   // Never use the pending judgement to choose a portrait.
   const finding = step === "evidence" ? turn?.finding : undefined;
@@ -133,6 +153,7 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
           </p>
           <p>{card.question}</p>
           {step === "pressed" && <p>{draft.press}</p>}
+          {typing && nudge && <p className="nudge">{nudge}</p>}
         </Lecturer>
       </div>
 
@@ -162,6 +183,7 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
               maxLength={MAX_ANSWER}
               value={text}
               onChange={(e) => setText(e.target.value)}
+              onPaste={() => setNudge("You typed that very fast.")}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
