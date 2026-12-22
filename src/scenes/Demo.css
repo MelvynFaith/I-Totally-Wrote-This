@@ -2,3 +2,10 @@
 .overnight .who { display: block; padding: .15rem .75rem; color: var(--accent); font-weight: 700; }
 .overnight del, .overnight ins { display: block; text-decoration: none; }
 .overnight del code { text-decoration: line-through 2px var(--bad); color: var(--dim); }
+.countdown { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; color: var(--accent); }
+.countdown span { min-width: 3ch; text-align: right; }
+.countdown > div { flex: 1; height: .6rem; background: var(--edge); }
+.countdown > div > div { height: 100%; background: var(--accent); }
+.countdown[data-low="true"] { color: var(--bad); }
+.countdown[data-low="true"] > div > div { background: var(--bad); }
+.demo .lecturer > p.nudge { font-size: .9375rem; color: var(--dim); }

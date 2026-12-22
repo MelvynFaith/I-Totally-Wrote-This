@@ -16,7 +16,7 @@ import "./Night.css";
 /** Minute 0 is 1 AM. */
 const clock = (minute: number) => `${1 + Math.floor(minute / 60)}:${String(minute % 60).padStart(2, "0")} AM`;
 
-export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch<Event> }) {
+export function Night({ state, dispatch, warn = true }: { state: RunState; dispatch: Dispatch<Event>; warn?: boolean }) {
   const { cards, changed, log, open, minute } = state;
   const left = NIGHT_MINUTES - minute;
   const [intent, setIntent] = useState<{ minute: number; cost: number }>();
@@ -89,7 +89,7 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
         <div>
           <h1>{left ? "One night left" : "Demo time"}</h1>
           <p>The demo is at 5 AM. Time moves only when you act.</p>
-          <strong>OpenClown wrote your code. {CLOWN_WARNING}</strong>
+          <strong>OpenClown wrote your code. {warn && CLOWN_WARNING}</strong>
         </div>
       </header>
       <div className="study-time" data-low={left <= READ_COST}>
@@ -174,7 +174,7 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
         <div className="message">
           <OpenClownFace />
           <p className="speech">
-            hey!! i built all of this, ask me anything. <strong>{CLOWN_WARNING}</strong>
+            hey!! i built all of this, ask me anything. <strong>{warn && CLOWN_WARNING}</strong>
           </p>
         </div>
         {messages.map((m) => (

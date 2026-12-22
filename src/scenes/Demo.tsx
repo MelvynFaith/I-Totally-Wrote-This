@@ -10,6 +10,7 @@ import { Burst } from "../ui/Burst.js";
 import { Lecturer, Meter } from "../ui/bits.js";
 import { CodeView } from "../ui/CodeView.js";
 import "./Demo.css";
+import { countdown } from "../settings.js";
 import type { Card } from "../../shared/types.js";
 
 /** The card's code with the overnight change shown on its own line. Only for the evidence step. */
@@ -49,9 +50,12 @@ interface Props {
   state: RunState;
   dispatch: Dispatch<Event>;
   onAnswer: (text: string) => void;
+  /** Seconds per answer; 0 means no timer. */
+  limit?: number;
+  paused?: boolean;
 }
 
-export function Demo({ state, dispatch, onAnswer }: Props) {
+export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: Props) {
   const { step, draft, index, turns } = state;
   const card = currentCard(state);
   const { meter, caught } = tally(turns);
@@ -68,6 +72,46 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
   useEffect(() => {
     if (step === "pressed" || step === "evidence") setText("");
   }, [step, index]);
+
+  // Runs only while an answer can be typed. A pause keeps the time; a new question or follow-up resets it.
+  const [left, setLeft] = useState(limit * 1000);
+  const remaining = useRef<number | null>(null);
+  const timeUp = useRef(() => {});
+  timeUp.current = () => (text.trim() ? onAnswer(text) : dispatch({ type: "DONT_KNOW" }));
+  useEffect(() => {
+    if (!typing) remaining.current = null;
+    if (!typing || !limit || paused) return;
+    remaining.current ??= limit * 1000;
+    setLeft(remaining.current);
+    return countdown(
+      remaining.current,
+      (ms) => {
+        remaining.current = ms;
+        setLeft(ms);
+      },
+      () => timeUp.current(),
+    );
+  }, [typing, step, index, card.id, limit, paused]);
+
+  // Three remarks while he waits for an answer. None of them costs anything.
+  const [nudge, setNudge] = useState<string | null>(null);
+  useEffect(() => setNudge(null), [step, index, card.id]);
+  useEffect(() => {
+    if (!typing) return;
+    const back = () => {
+      if (document.visibilityState === "visible") setNudge("Welcome back. What did the AI say?");
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [typing]);
+  useEffect(() => {
+    if (!typing || text || paused) return;
+    const idle = setTimeout(
+      () => setNudge(`Take your time. It's only ${state.project?.sample ? "the whole grade" : "your own code"}.`),
+      20_000,
+    );
+    return () => clearTimeout(idle);
+  }, [typing, step, index, card.id, text, paused]);
 
   const turn = turns.at(-1);
   // Never use the pending judgement to choose a portrait.
@@ -109,6 +153,7 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
           </p>
           <p>{card.question}</p>
           {step === "pressed" && <p>{draft.press}</p>}
+          {typing && nudge && <p className="nudge">{nudge}</p>}
         </Lecturer>
       </div>
 
@@ -121,6 +166,14 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
             }}
           >
             {step === "pressed" && <p className="small">You said: “{draft.answers[0]}”</p>}
+            {limit > 0 && (
+              <div className="countdown" data-low={left <= 10_000} role="timer" aria-live="off">
+                <span>{Math.ceil(left / 1000)}s</span>
+                <div>
+                  <div style={{ width: `${left / (limit * 10)}%` }} />
+                </div>
+              </div>
+            )}
             <label htmlFor="answer">Your answer, in your own words</label>
             <textarea
               id="answer"
@@ -130,6 +183,7 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
               maxLength={MAX_ANSWER}
               value={text}
               onChange={(e) => setText(e.target.value)}
+              onPaste={() => setNudge("You typed that very fast.")}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
