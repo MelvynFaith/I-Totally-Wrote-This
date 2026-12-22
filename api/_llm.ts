@@ -17,23 +17,30 @@ export async function askJson(system: string, user: string, options: Options): P
 }
 
 async function askOnce(system: string, user: string, { maxTokens, signal }: Options): Promise<any> {
-  const reply = await fetch(`${process.env.LLM_BASE_URL}/chat/completions`, {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${process.env.LLM_API_KEY}` },
-    body: JSON.stringify({
-      model: process.env.LLM_MODEL,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      temperature: 0.2,
-      max_tokens: maxTokens,
-      // Both have costly defaults on this endpoint: "high" and true. It documents no JSON mode.
-      reasoning_effort: "none",
-      stream: false,
-    }),
-    signal,
+  const body = JSON.stringify({
+    model: process.env.LLM_MODEL,
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
+    temperature: 0.2,
+    max_tokens: maxTokens,
+    // Both have costly defaults on this endpoint: "high" and true. It documents no JSON mode.
+    reasoning_effort: "none",
+    stream: false,
   });
+  const send = (key: string | undefined) =>
+    fetch(`${process.env.LLM_BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+      body,
+      signal,
+    });
+  let reply = await send(process.env.LLM_API_KEY);
+  // The backup is for a refused key only. Never add 429: it must not be a way around a rate limit.
+  if ([401, 402, 403].includes(reply.status) && process.env.LLM_API_KEY_2) {
+    reply = await send(process.env.LLM_API_KEY_2);
+  }
   if (!reply.ok) throw new Error(`provider ${reply.status}`);
   const data: any = await reply.json();
   return extractJson(String(data.choices[0].message.content));
