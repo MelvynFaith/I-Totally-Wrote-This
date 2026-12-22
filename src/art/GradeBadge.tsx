@@ -1,5 +1,165 @@
 import type { Grade } from "../../shared/types.js";
+import { Pixels, sprite, type Block, type Ink } from "./pixels.js";
+
+const inks: Record<string, Ink> = {
+  k: "black", w: "cream", m: "mist", l: "lilac", p: "plum", n: "night",
+  g: "gold", o: "goldDark", b: "wood", d: "woodDark", r: "red", h: "redDark",
+  a: "glow", t: "glowDark",
+};
+
+// One pixel of outline and a heavier lower edge keep each silhouette readable
+// against the report card. The source art occupies the inner 28 × 28 pixels.
+function badge(rows: string[]): Block[] {
+  // Merge adjacent pixels of the same colour into one SVG rectangle.
+  const pixels: Block[] = [];
+  for (const pixel of sprite(2, 2, inks, rows)) {
+    const [ink, x, y] = pixel;
+    const last = pixels.at(-1);
+    if (last && last[0] === ink && last[2] === y && last[1] + last[3] === x) last[3]++;
+    else pixels.push(pixel);
+  }
+  const outline: Block[] = pixels.map(([, x, y, width]) => ["black", x - 1, y - 1, width + 2, 4]);
+  return [...outline, ...pixels];
+}
+
+const badges: Record<Grade, Block[]> = {
+  A: badge([
+    ".......w",
+    "......www....gg",
+    ".......w....gwwg",
+    "............gwgo",
+    ".............oo........w",
+    "............wggg......www",
+    ".gg.........wgggo......w..gg",
+    "gwwg.......wwgggo.......gwgg",
+    "gwgo......gwgggggo......gggo",
+    ".oo.......wwgggggo........oo",
+    "..ww.....gwgggggggo.....ggg",
+    "..wggg..gwgggggggggo..ggggo",
+    "..wwggggwgggggggggggggggggo",
+    "...wgggggggggooggggggggggo",
+    "...wggggggggorrogggggggggo",
+    "...wgggggggorwrroggggggggo",
+    "....wggggggorrrhogggggggo",
+    "....wgggggggohhoggggggggo",
+    "....gooooooooggooooooooob",
+    "....bbbbbbbbbbbbbbbbbbbbb",
+    "....wwwwwwwwwwwwwwwwwwwgg",
+    "....wggggoaggggggggaggggo",
+    "....wggggotggggggggtggggo",
+    "....gooooooooooooooooooob",
+  ]),
+  B: badge([
+    ".............ww",
+    "............wggg",
+    "............wggg",
+    "...........wggggg",
+    "....w......wggggg",
+    "...www....wggggggg",
+    "....w.....wggggggg",
+    ".........wggggggggg",
+    "......wwwggggggggggggg",
+    "..wwwwgggggggggggggggggggg",
+    "wwgggggggggggggggggggggggggo",
+    ".wggggggggggggggggggggggggo",
+    "..wggggggggggggggggggggggo",
+    "...wggggggkkggggkkggggggo",
+    "....ggggggkkggggkkgggggo",
+    ".....gggggkkggggkkggggo",
+    "......gggggggggggggggo",
+    "......gggggggggggggggo",
+    "......gggggggggggggggo",
+    ".....wggggggggggggggggo",
+    ".....wgggggggoogggggggo",
+    ".....ggggggoobboogggggo",
+    "....wggggoob....booggggo",
+    "....gggoob........booggo",
+    "....goob............booo",
+    "....ob................bo",
+  ]),
+  C: badge([
+    "............m",
+    "......m....mm.....m",
+    ".....mm...mm.....mm",
+    "....mm....mm....mm",
+    "....mm.....mm...mm",
+    ".....mm.....m....mm",
+    "......m...........m",
+    "",
+    "....wwwwwwwwwwwwwwww",
+    "..wwbbbbbbbbbbbbbbbbww",
+    ".wwbddddddddddddddddbmw",
+    ".wwdbbbddddddddddbbbdmw",
+    ".wwwmmmmmmmmmmmmmmmmwmmwwww",
+    ".gwwwwwwwwwwwwwwwwwwggoowwwg",
+    ".gwwgggggggggggggggggoo..ggo",
+    ".gwwgggggggggggggggggoo..ggo",
+    ".gwwgggghhhgghhhgggggoo..ggo",
+    ".gwwggggrrrrrrrrgggggoowgggo",
+    ".gwwgggggrrrrrrggggggoogggo",
+    "..gwggggggrrrrggggggoooooo",
+    "..gggggggggrrggggggoo",
+    "...gggggggggggggggoo",
+    "....ooooooooooooooo",
+    ".....bbbbbbbbbbbbb",
+    ".wwwwwwwwwwwwwwwwwwwwww",
+    "...mmmmmmmmmmmmmmmmmm",
+  ]),
+  D: badge([
+    "....wwwwwwwwwwwwwwwwwwww",
+    "...wmmmmmmmmmmmmmmmmmmmml",
+    "...wmppppppppppppppppppml",
+    "...wmpnnnnnnnnnnnagnnnpml",
+    "...wmpnaannnnnnnggnnnnpml",
+    "...wmpannnnnnnnggnnnnnpml",
+    "...wmpnnnnnnnnggnnnnnnpml",
+    "...wmpnnnnnnnggnntnnnnpml",
+    "...wmpnnnnnnggnntnnnnnpml",
+    "...wmpnnnnngggggrrnnnnpml",
+    "...wmpnnnntnnnnggnttnnpml",
+    "...wmpnnntnnnnggnnnntnpml",
+    "...wmpnntnnnnggnntnnnnpml",
+    "...wmpnnnnnngnnnnnnntnpml",
+    "...wmpnnnnngnnnnnnntnnpml",
+    "...wmpnnnnrnnnnnnnnnnnpml",
+    "...wmlpppppppppppppppppml",
+    "...mllllllllllllllllllllp",
+    "..wmmmmmmmmmmmmmmmmmmmmmml",
+    "..wmppppppppppppppppppppml",
+    ".wmmmmmmmmmmmmmmmmmmmmmmmml",
+    "wwwwwwwwwwllllllllwwwwwwwwwm",
+    "mlllllllllllllllllllllllaaal",
+    "..pppppppppppppppppppppppp",
+  ]),
+  E: badge([
+    "...........rrrrrr",
+    ".........rrrwrrrrrh",
+    "........rrwrrrrrrrhh",
+    ".......rrwrrrhhrrrhhh",
+    "......rrrhhwwwwwwhhrrh",
+    ".....rrhwwwwwwwwwwwwhrh",
+    "...rrrhwwwwwwwwwwwwwwhrhh",
+    "..rrrhwwwwwwwwwwwwwwwwhrhh",
+    ".rrwrwwwwkkwwwwwwkkwwwwrrhh",
+    "rrwrrwwwkkwwwwwwwwkkwwwrrrhh",
+    "rrrrrwwkwwwwwwwwwwwwkwwrrrhh",
+    ".hrrrwwwwwwwwwwwwwwwwwwrrrh",
+    ".rrrhwwwwkkwwwwwwkkwwwwhrrh",
+    "rrrhhwwwwkkwwwwwwkkwwwwhrrhh",
+    "rrhhhwwwwkkwrrrrwkkwwwwhhhhr",
+    ".hhhmmwwwwwrwwrrhwwawwwmhhh",
+    "..hhmmwwwwwrwrrrhwaaawwmhh",
+    ".....mmwwwwhrrrrhwaaawm",
+    ".....mmwwwwwhhhhwwwtwwm",
+    "......mmwwwwwwwwwwwwwm",
+    "......mmwwwwkkkkwwwwwm",
+    ".......mmwwkkkkkkwwwm",
+    "........mmkkwwwwkkwm",
+    ".........mmmwwwwwmm",
+    "...........mmmmmm",
+  ]),
+};
 
 export function GradeBadge({ grade }: { grade: Grade }) {
-  return <img src={new URL(`./assets/${grade}.png`, import.meta.url).href} alt="" />;
+  return <Pixels w={32} h={32} blocks={badges[grade]} />;
 }
