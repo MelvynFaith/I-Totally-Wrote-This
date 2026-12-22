@@ -5,6 +5,7 @@ import { OpenClownFace } from "../art/OpenClownFace.js";
 import { GradeBadge } from "../art/GradeBadge.js";
 import type { RunState } from "../core/reducer.js";
 import { codeLink, copyText, grade, headline, studyList, tally } from "../core/result.js";
+import { Burst } from "../ui/Burst.js";
 import { Meter } from "../ui/bits.js";
 import { CodeView } from "../ui/CodeView.js";
 
@@ -42,6 +43,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
           <div className="award slam">
             <div className="badge">
               <GradeBadge grade={letter} />
+              <Burst />
             </div>
             <h1 className="grade">
               Grade {letter} <span className="small">{points} of 90 points</span>

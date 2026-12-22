@@ -48,7 +48,7 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
   }
 
   return (
-    <main className="night">
+    <main className="night" data-impact={changed && minute === changed.minute ? "change" : undefined}>
       <header className="wake">
         <BedroomNight hour={minute >= NIGHT_MINUTES ? 5 : changed ? 3 : 1} />
         <div>
@@ -59,7 +59,7 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
         </div>
       </header>
       {changed && (
-        <div ref={alert} className="banner slam" role="alert">
+        <div ref={alert} className="banner" role="alert">
           <OpenClownFace mood="Happy" />
           <div>
             <strong>3 AM · OpenClown changed your code</strong>

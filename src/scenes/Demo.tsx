@@ -4,6 +4,7 @@ import { LecturerDesk } from "../art/LecturerDesk.js";
 import { choices, currentCard, currentCode, isChanged, MAX_ANSWER, QUESTIONS } from "../core/demo.js";
 import type { Event, RunState } from "../core/reducer.js";
 import { tally } from "../core/result.js";
+import { Burst } from "../ui/Burst.js";
 import { Lecturer, Meter } from "../ui/bits.js";
 import { CodeView } from "../ui/CodeView.js";
 
@@ -34,9 +35,12 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
   const turn = turns.at(-1);
   // Never use the pending judgement to choose a portrait.
   const finding = step === "evidence" ? turn?.finding : undefined;
-  const mood = !finding ? "Idle" : caught ? "Objection" : finding === "right" ? "Smirk"
+  const before = tally(turns.slice(0, -1));
+  const justCaught = !!finding && caught && !before.caught;
+  const mood = !finding ? "Idle" : justCaught ? "Objection" : finding === "right" ? "Smirk"
     : ["wrong", "clown", "dodged"].includes(finding) ? "Sus" : "Idle";
-  const before = tally(turns.slice(0, -1)).meter;
+  const delta = meter - before.meter;
+  const impact = !finding ? undefined : justCaught ? "caught" : delta > 0 ? "miss" : finding === "right" ? "win" : undefined;
   const disputes = turns.filter((t) => t.disputed).length;
   const send = () => text.trim() && onAnswer(text);
   const dontKnow = (
@@ -46,7 +50,7 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
   );
 
   return (
-    <main className="demo">
+    <main className="demo" data-impact={impact}>
       <header>
         <p>
           Question {index + 1} of {QUESTIONS}
@@ -56,6 +60,7 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
 
       <div className="asking">
         <div className="desk">
+          {impact && <Burst />}
           <LecturerDesk mood={mood} />
         </div>
         <Lecturer>
@@ -153,8 +158,8 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
               </div>
             </div>
             <div className="swing">
-              <Meter value={meter} from={before} caught={caught} />
-              <strong>{meter === before ? "no change" : `${meter > before ? "+" : ""}${meter - before}`}</strong>
+              <Meter value={meter} from={before.meter} caught={caught} />
+              <strong>{delta === 0 ? "no change" : `${delta > 0 ? "+" : ""}${delta}`}</strong>
             </div>
             <Lecturer>
               <p>{turn.reply}</p>

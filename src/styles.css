@@ -14,7 +14,7 @@
   color: var(--text);
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; overflow-x: clip; }
 main { max-width: 68rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; overflow-wrap: break-word; }
 section { margin: 1.5rem 0; }
 h1, h2, h3 { line-height: 1.2; }
@@ -70,7 +70,7 @@ button.big { padding: 1.5rem 1rem; }
 .fill.low { background: var(--good); }
 .fill.mid { background: var(--accent); }
 .fill.high { background: var(--bad); }
-.fill.moving { animation: swing 0.9s 0.7s ease-out backwards; }
+.fill.moving { animation: swing .32s .38s cubic-bezier(.2,.8,.2,1) backwards; }
 @keyframes swing { from { width: var(--from); } }
 .demo header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
 .choices { display: grid; gap: 0.75rem; }
@@ -105,8 +105,8 @@ blockquote { margin: 0.5rem 0; padding-left: 0.75rem; border-left: 4px solid var
 .verdict .said blockquote { font-size: 1.5rem; border-left-color: var(--tone); }
 .verdict .code { border: 2px solid var(--tone); }
 .verdict .line.marked { background: color-mix(in srgb, var(--tone) 28%, transparent); box-shadow: inset 6px 0 var(--tone); font-weight: 700; }
-.verdict .said { animation-delay: 0.15s; }
-.verdict .real { animation-delay: 0.4s; }
+.verdict .said { animation-delay: .04s; }
+.verdict .real { animation-delay: .16s; }
 .swing { display: flex; gap: 1rem; align-items: flex-end; margin: 1rem 0; max-width: 24rem; }
 .swing .meter { flex: 1; min-width: 0; }
 .swing strong { font-size: 2rem; line-height: 1; color: var(--tone); }
@@ -153,12 +153,12 @@ input, textarea { background: #0f0e19; border-radius: 2px; }
 .said blockquote::before, .headline blockquote::before { content: "“"; }
 .said blockquote::after, .headline blockquote::after { content: "”"; }
 .swing { max-width: none; }
-.swing strong { font-size: clamp(1.1rem,4vw,2rem); animation: slam .3s .85s backwards; }
+.swing strong { font-size: clamp(1.1rem,4vw,2rem); animation: slam .24s .38s backwards; }
 .meter { position: relative; font: bold .9rem/2 var(--mono); }
 .track { position: relative; border-radius: 0; height: 1.25rem; }
 .track::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), #08070d 0 5%); }
 .icon { display: inline-block; width: 1.6rem; vertical-align: middle; }
-.caught { width: 6rem; position: absolute; right: 0; top: -6px; rotate: -6deg; animation-delay: .95s; }
+.caught { width: 6rem; position: absolute; right: 0; top: -6px; rotate: -6deg; animation-delay: .62s; }
 .result { max-width: 49rem; }
 .headline { margin-top: 0; padding: clamp(1rem,4vw,2rem); border: 3px solid var(--accent); border-radius: 0; background: linear-gradient(135deg,#302b4d,#171624 75%); }
 .record { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: space-between; border-bottom: 2px dashed var(--plum,#46406b); padding-bottom: .75rem; }
@@ -219,3 +219,82 @@ footer { padding: 1rem 0; }
   .cards button { font-size: 1rem; }
   .swing strong { max-width: 6rem; }
 }
+
+/* One beat for the evidence, a second for the meter hitting the limit. */
+.burst { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: translate 90ms ease-out, filter 90ms; }
+  button:active:enabled { translate: 0 1px; }
+  .choices button, .message, .cold .speech, .demo form {
+    animation: enter .18s ease-out backwards;
+  }
+  .choices button:nth-of-type(2) { animation-delay: .04s; }
+  .choices button:nth-of-type(3) { animation-delay: .08s; }
+  .gamble, .award, .verdict .real, .banner { animation: hit .32s backwards; }
+  .verdict .real { animation-delay: .16s; }
+  .verdict .said { animation: testimony .2s ease-out backwards; }
+  .verdict .line.marked { animation: underline .26s .34s ease-out backwards; }
+  .verdict .lecturer { animation: enter .16s .43s backwards; }
+  [data-impact="caught"] .caught { animation: hit .32s .59s backwards; }
+  .verdict .swing .track { animation: punch .2s .38s; transform-origin: left; }
+  .verdict .finding { animation: hit .32s .16s backwards; }
+  [data-impact] { --impact: var(--bad); --beat: .26s; --kick: 4px; }
+  [data-impact="caught"] { --beat: .69s; --kick: 7px; }
+  [data-impact="change"] { --beat: .1s; --kick: 3px; }
+  [data-impact="win"] { --impact: var(--good); }
+  [data-impact]:not([data-impact="win"]) {
+    animation: shake .21s var(--beat) linear;
+  }
+  .desk, .badge, .banner { position: relative; }
+  .desk { overflow: hidden; }
+  [data-impact] .desk::after, [data-impact="change"] .banner::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: var(--impact); opacity: 0;
+    animation: impact-frame .12s var(--beat) steps(2);
+  }
+  .badge { --impact: var(--accent); --beat: .18s; overflow: clip; overflow-clip-margin: 2rem; }
+  .burst { display: block; position: absolute; inset: 0; pointer-events: none; }
+  .burst i {
+    position: absolute; top: 50%; left: 50%; width: 5px; height: 5px;
+    background: var(--impact); opacity: 0; rotate: var(--angle);
+    animation: scatter .48s var(--beat) cubic-bezier(.15,.65,.32,1);
+  }
+  .burst i:nth-child(even) { background: var(--accent); width: 9px; height: 3px; --reach: 7rem; }
+  .burst i:nth-child(3n) { background: white; --reach: 4rem; }
+  .title .room, .wake .room { animation: screen-glow 5s steps(5) infinite; }
+  .title h1 { animation: enter .3s ease-out; }
+  .clown picture { animation: bob 2.4s steps(4) infinite; }
+  .message:nth-child(even) .clown picture { animation-delay: -.8s; }
+  .card.open { animation: inspect .28s ease-out; }
+}
+/* Hold the contact pose for 80ms before the rebound. */
+@keyframes hit {
+  from { transform: translateY(-14px) scale(.94); opacity: 0; }
+  31%, 56% { transform: translateY(2px) scaleY(.97); opacity: 1; }
+  78% { transform: translateY(-2px) scaleY(1.02); }
+  to { transform: none; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+@keyframes shake {
+  0%, 30% { translate: 0 0; }
+  31% { translate: var(--kick) -2px; }
+  48% { translate: calc(-1 * var(--kick)) 2px; }
+  63% { translate: 3px -1px; }
+  80% { translate: -2px 1px; }
+  100% { translate: 0 0; }
+}
+@keyframes impact-frame { from { opacity: .38; } to { opacity: 0; } }
+@keyframes scatter {
+  0% { opacity: 1; transform: translateX(2.2rem); }
+  68% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(var(--reach,5rem)) scale(.4); }
+}
+@keyframes screen-glow { 50% { filter: brightness(1.07); } }
+@keyframes bob { 50% { translate: 0 -3px; } }
+@keyframes inspect { from { background-color: #514435; } }
+@keyframes testimony {
+  from { opacity: 0; transform: translateX(-14px); }
+  75% { transform: translateX(3px); }
+}
+@keyframes underline { from { background-color: transparent; box-shadow: inset 0 0 var(--tone); } }
+@keyframes punch { 40% { transform: scaleY(1.22); } }
