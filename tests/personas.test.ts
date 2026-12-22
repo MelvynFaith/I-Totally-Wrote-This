@@ -80,6 +80,27 @@ test.each([
   expect(replyTo(reply)).toBe("");
 });
 
+const right = { ...wrong, match: "current" };
+
+test.each([
+  "I'm not angry. I just expected you to notice line 40 returns silently when the bean is missing.",
+  "I'm not angry. I just expected you to notice the order of those checks.",
+  "Love the energy, but the code says no.",
+])("a right answer is never told off: %s", (reply) => {
+  for (const persona of ["parent", "bro"] as const) {
+    expect(checkReading({ ...right, reply }, { ...request, persona })).toMatchObject({
+      match: "current",
+      reply: PERSONAS[persona].replies.right,
+    });
+  }
+});
+
+test("a right answer keeps a reply that agrees, and a wrong one may be told off", () => {
+  const agrees = "Fine. You read line 2, and it does return false.";
+  expect(checkReading({ ...right, reply: agrees }, { ...request, persona: "parent" })?.reply).toBe(agrees);
+  expect(replyTo(PERSONAS.parent.replies.wrong)).toBe(PERSONAS.parent.replies.wrong);
+});
+
 test("every persona has a line for every finding", () => {
   for (const { replies } of Object.values(PERSONAS)) {
     expect(Object.keys(replies).sort()).toEqual(Object.keys(REPLY_LINES).sort());
