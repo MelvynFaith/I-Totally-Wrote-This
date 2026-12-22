@@ -56,6 +56,29 @@ test.each([
   ["far too long", { label: "word ".repeat(30) }],
 ])("drops a card: %s", (_name, broken) => expect(check({ ...raw, ...broken })).toEqual([]));
 
+test.each([
+  ["a number", "Returns 201 Created on success"],
+  ["an identifier", "Throws DuplicateEmail for a known email"],
+  ["quoted text", "Says 'already taken' to the client"],
+  ["the answer after the change", "Returns 409 in some cases"],
+])("a title or label that gives the answer away becomes the file name: %s", (_name, leak) => {
+  const card = {
+    ...raw,
+    path: "src/f0.ts",
+    title: leak,
+    label: leak,
+    answer: "It returns 201, not DuplicateEmail or 'already taken'.",
+    change: { ...change, newAnswer: "It returns 409." },
+  };
+  const source = [{ path: "src/f0.ts", text: files[0]!.text }];
+  expect(checkCards({ cards: [card] }, source)[0]).toMatchObject({ title: "f0.ts", label: "Part of f0.ts" });
+});
+
+test("a title or label may use names the question already uses", () => {
+  const card = { ...raw, label: "Orders of $60", answer: "At $60 it is free." };
+  expect(check(card)[0]).toMatchObject({ title: raw.title, label: "Orders of $60" });
+});
+
 test("drops the second of two overlapping cards", () => {
   expect(check(raw, { ...raw, start: 4, end: 7, keyLines: [4], change: null })).toHaveLength(1);
   expect(check(raw, { ...raw, path: "f1.ts" })).toHaveLength(2);

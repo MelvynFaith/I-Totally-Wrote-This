@@ -44,14 +44,14 @@ export function namesOutcome(outcome: unknown, request: JudgeRequest): boolean {
 
 const words = (text: string) => text.match(/[\w$]+/g) ?? [];
 
-/** Whether a follow-up question names something only the code or the answers contain. */
-function givesAway(press: string, request: JudgeRequest): boolean {
-  const source = [...request.code, request.currentAnswer, request.oldAnswer, request.clownAnswer].join("\n").toLowerCase();
-  const question = request.question.toLowerCase();
+/** Whether a text shown to the player names something that is in the secrets but not in the question. */
+function givesAway(shown: string, asked: string, secrets: (string | null)[]): boolean {
+  const source = secrets.join("\n").toLowerCase();
+  const question = asked.toLowerCase();
   const inSource = new Set(words(source));
   const inQuestion = new Set(words(question));
-  const names = words(press).filter((word) => /\d|_|\$|[a-z][A-Z]|^[A-Z]{2,}$/.test(word));
-  const quoted = [...press.matchAll(/["`\u201c]([^"`\u201d]+)["`\u201d]|(?<!\w)'([^']+)'(?!\w)/g)].map((m) => m[1] ?? m[2]!);
+  const names = words(shown).filter((word) => /\d|_|\$|[a-z][A-Z]|^[A-Z]{2,}$/.test(word));
+  const quoted = [...shown.matchAll(/["`\u201c]([^"`\u201d]+)["`\u201d]|(?<!\w)'([^']+)'(?!\w)/g)].map((m) => m[1] ?? m[2]!);
   return (
     names.some((name) => inSource.has(name.toLowerCase()) && !inQuestion.has(name.toLowerCase())) ||
     quoted.some((text) => source.includes(text.toLowerCase()) && !question.includes(text.toLowerCase()))
@@ -69,6 +69,7 @@ export function checkReading(raw: any, request: JudgeRequest): Reading | null {
   if (match === "clown" && request.clownAnswer === null) return null;
   const isWrong = match === "old" || match === "clown" || match === "other";
   const canPress = match === "vague" || match === "partial";
+  const secrets = [...request.code, request.currentAnswer, request.oldAnswer, request.clownAnswer];
   // Before the press, a reply to an unfinished answer tends to give the rest away.
   const mayReply = !(canPress && request.earlier === null) && !(isWrong && PRAISE.test(raw.reply));
   return {
@@ -77,7 +78,7 @@ export function checkReading(raw: any, request: JudgeRequest): Reading | null {
     playerQuote,
     codeLine: line,
     reply: mayReply && speakable(raw.reply) ? raw.reply : "",
-    press: canPress && speakable(raw.press) && !givesAway(raw.press, request) ? raw.press : null,
+    press: canPress && speakable(raw.press) && !givesAway(raw.press, request.question, secrets) ? raw.press : null,
   };
 }
 
@@ -188,6 +189,11 @@ function checkCard(raw: any, files: SourceFile[]): Card | null {
     change: null,
   };
   card.change = checkChange(raw.change, card);
+  // Both are on screen before and during the question.
+  const answers = [answer, card.change?.newAnswer ?? null];
+  const fileName = file.path.slice(file.path.lastIndexOf("/") + 1);
+  if (givesAway(title, question, answers)) card.title = fileName;
+  if (givesAway(label, question, answers)) card.label = `Part of ${fileName}`;
   return card;
 }
 
