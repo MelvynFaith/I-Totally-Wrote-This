@@ -35,3 +35,21 @@ export const ERROR_LINES: Record<ApiErrorCode, string> = {
   busy: "GitHub is tired. Try again or use ours.",
   bad_request: "Something went wrong on our side. Try again or use ours.",
 };
+
+/** One-tap answers to "You built this?", each with the lecturer's reply. */
+export const EXCUSES: [excuse: string, reply: string][] = [
+  ["yeah, all me.", "Good. Then this will be quick."],
+  ['define "built".', "I was about to ask you that."],
+  ["my teammate did that part.", "Your teammate said the same about you."],
+  ["it works on my laptop.", "Then I will grade your laptop."],
+  ["I can explain everything.", "Wonderful. Everything is on the exam."],
+  ["it was working yesterday.", "So was I."],
+  ["I followed a tutorial.", "Then the tutorial gets the grade."],
+  ["AI only helped a little.", "How little? I have all morning."],
+];
+
+const bare = (text: string) => text.trim().toLowerCase().replace(/\.$/, "");
+
+/** A typed answer that matches an excuse gets that excuse's reply. */
+export const excuseReply = (answer: string) =>
+  EXCUSES.find(([excuse]) => bare(excuse) === bare(answer))?.[1] ?? "Good. Explain it.";
