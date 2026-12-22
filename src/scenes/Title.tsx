@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { StudyRoom } from "../art/StudyRoom.js";
 import { TitleArt } from "../art/TitleArt.js";
+import { challengedRepo } from "../core/challenge.js";
 import "./Title.css";
 
 export function Title({ onSample, onRepo }: { onSample: () => void; onRepo: (url: string) => void }) {
-  const [url, setUrl] = useState("");
-  const [custom, setCustom] = useState(false);
+  const [challenge] = useState(() => challengedRepo(window.location.search));
+  const [url, setUrl] = useState(challenge ? `github.com/${challenge}` : "");
+  const [custom, setCustom] = useState(challenge !== null);
   return (
     <main className="title">
       <StudyRoom />
@@ -26,6 +28,7 @@ export function Title({ onSample, onRepo }: { onSample: () => void; onRepo: (url
         }} onKeyDown={event => {
           if (event.key === "Escape") setCustom(false);
         }}>
+          {challenge && <p><strong>You have been challenged to a Larp Battle.</strong></p>}
           <label htmlFor="repo">Paste your public GitHub repo</label>
           <input id="repo" autoFocus value={url} onChange={event => setUrl(event.target.value)}
             placeholder="github.com/you/your-project" autoComplete="off" spellCheck={false} maxLength={200} required />

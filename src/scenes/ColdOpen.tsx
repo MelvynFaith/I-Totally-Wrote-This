@@ -3,6 +3,9 @@ import { ERROR_LINES } from "../../shared/lines.js";
 import { LecturerDesk } from "../art/LecturerDesk.js";
 import type { Event, RunState } from "../core/reducer.js";
 import { Lecturer } from "../ui/bits.js";
+import "./ColdOpen.css";
+
+const EXCUSES = ["yeah, all me.", 'define "built".', "my teammate did that part.", "it works on my laptop."];
 
 interface Props {
   state: RunState;
@@ -63,6 +66,13 @@ export function ColdOpen({ state, dispatch, onSample, onBack }: Props) {
           <label htmlFor="cold">Your answer</label>
           <input id="cold" autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={80} required />
           <button type="submit">Say it</button>
+          <div className="row excuses">
+            {EXCUSES.map((excuse) => (
+              <button key={excuse} type="button" className="quiet" onClick={() => dispatch({ type: "COLD_ANSWER", text: excuse })}>
+                {excuse}
+              </button>
+            ))}
+          </div>
         </form>
       )}
 

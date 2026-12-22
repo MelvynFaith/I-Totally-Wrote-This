@@ -4,6 +4,7 @@ import { changedCode } from "../../shared/change.js";
 import { FINDING_NAMES } from "../../shared/lines.js";
 import { OpenClownFace } from "../art/OpenClownFace.js";
 import { GradeBadge } from "../art/GradeBadge.js";
+import { challengeText } from "../core/challenge.js";
 import { OUTCOMES, outcome } from "../core/outcome.js";
 import { addRun } from "../core/records.js";
 import type { RunState } from "../core/reducer.js";
@@ -13,6 +14,9 @@ import { Burst } from "../ui/Burst.js";
 import { Meter } from "../ui/bits.js";
 import { saveReportCard } from "../ui/reportCard.js";
 import { CodeView } from "../ui/CodeView.js";
+
+type CopyKind = "study" | "verdict" | "battle";
+const COPY_NAMES: Record<CopyKind, string> = { study: "Study list", verdict: "Verdict", battle: "Larp Battle" };
 
 export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: () => void; onTitle: () => void }) {
   const { cards, turns, changed, coldAnswer } = state;
@@ -32,7 +36,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
   const line = moved.change!.line - moved.start;
   const disputed = turns.filter((t) => t.disputed);
   const understood = turns.some((t) => t.cardId === moved.id && t.finding === "yesterday" && !t.disputed);
-  const [copy, setCopy] = useState<{ kind: "study" | "verdict"; fallback?: string } | null>(null);
+  const [copy, setCopy] = useState<{ kind: CopyKind; fallback?: string } | null>(null);
 
   const ending = outcome(turns);
   const [before] = useState(loadRecords);
@@ -41,8 +45,11 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
   const newBest = !!before.best && !!records.best && records.best.points > before.best.points;
   const [imageFailed, setImageFailed] = useState(false);
 
-  async function copyToClipboard(kind: "study" | "verdict") {
-    const text = kind === "study" ? copyText(state) : verdictText(state);
+  async function copyToClipboard(kind: CopyKind) {
+    const text =
+      kind === "study" ? copyText(state)
+      : kind === "verdict" ? verdictText(state)
+      : `${verdictText(state)}\n\n${challengeText(project)}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopy({ kind });
@@ -51,11 +58,11 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
     }
   }
 
-  const feedback = (kind: "study" | "verdict") => (
+  const feedback = (kind: CopyKind) => (
     <span role="status">
       {copy?.kind === kind && (copy.fallback
-        ? <textarea readOnly rows={kind === "study" ? 8 : 3} autoFocus onFocus={e => e.target.select()}
-            value={copy.fallback} aria-label={kind === "study" ? "Study list" : "Verdict"} />
+        ? <textarea readOnly rows={{ study: 8, verdict: 3, battle: 6 }[kind]} autoFocus onFocus={e => e.target.select()}
+            value={copy.fallback} aria-label={COPY_NAMES[kind]} />
         : "Copied.")}
     </span>
   );
@@ -102,10 +109,12 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
       <div className="row verdict-actions">
         <button onClick={onAgain}>Play again</button>
         <button className="quiet" onClick={() => copyToClipboard("verdict")}>Copy verdict</button>
+        <button className="quiet" onClick={() => copyToClipboard("battle")}>Larp Battle</button>
         <button className="quiet" onClick={() => saveReportCard(state).then(() => setImageFailed(false), () => setImageFailed(true))}>
           Save image
         </button>
         {feedback("verdict")}
+        {feedback("battle")}
         {imageFailed && <span role="alert">Your browser could not make the image.</span>}
         <small>Scores only. No code or answers.</small>
         {records.best && (
