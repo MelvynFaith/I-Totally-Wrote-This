@@ -7,6 +7,7 @@ import { changeMessage, CLOWN_WARNING } from "../../shared/lines.js";
 import { BedroomNight } from "../art/BedroomNight.js";
 import { OpenClownFace } from "../art/OpenClownFace.js";
 import { fits, reads } from "../core/night.js";
+import { opener } from "../core/opener.js";
 import type { Event, RunState } from "../core/reducer.js";
 import { CodeView } from "../ui/CodeView.js";
 
@@ -58,7 +59,7 @@ export function Night({ state, dispatch, warn = true }: { state: RunState; dispa
         key: `ask-${i}`,
         minute: entry.minute,
         about: about.title,
-        text: about.id === state.wrongCard ? about.wrongSummary : about.goodSummary,
+        text: `${opener(state.seed, about.id)} ${about.id === state.wrongCard ? about.wrongSummary : about.goodSummary}`,
       };
     });
   if (changed) {

@@ -27,6 +27,19 @@ export const changeMessage = (title: string) =>
 
 export const CLOWN_WARNING = "One of its four summaries is wrong.";
 
+/** Said before a summary, whether it is true or not. */
+export const CLOWN_OPENERS = ["great question!", "this is production ready :)", "happy to help!", "I double checked this one."];
+
+export const CLOWN_APOLOGY = "You're absolutely right! I apologize for the confusion.";
+
+/** Said while the questions are made, when there is nothing left to say about the repo. */
+export const WAITING_LINES = [
+  "Take your time. I have tenure.",
+  "I am still reading. One of us should.",
+  "Do sit down. This is the easy part.",
+  "I have cancelled my coffee for this.",
+];
+
 export const ERROR_LINES: Record<ApiErrorCode, string> = {
   bad_url: "That doesn't look like a GitHub repo link.",
   not_found: "Can't see that repo. Is it private?",
