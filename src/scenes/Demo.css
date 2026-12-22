@@ -8,3 +8,4 @@
 .countdown > div > div { height: 100%; background: var(--accent); }
 .countdown[data-low="true"] { color: var(--bad); }
 .countdown[data-low="true"] > div > div { background: var(--bad); }
+.demo .lecturer > p.nudge { font-size: .9375rem; color: var(--dim); }
