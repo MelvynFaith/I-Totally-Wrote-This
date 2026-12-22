@@ -12,6 +12,7 @@ test.each([
   ["yep, last week", "We will see."],
   ["ChatGPT did", "And where is it now?"],
   ["me and AI", "And where is it now?"],
+  ["yes, with Claude", "And where is it now?"],
   ["idk", "That is at least an answer."],
   ["I don't know", "That is at least an answer."],
   ["i don’t know", "That is at least an answer."],

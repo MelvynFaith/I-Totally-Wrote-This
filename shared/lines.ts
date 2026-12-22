@@ -66,8 +66,8 @@ const bare = (text: string) => text.trim().toLowerCase().replace(/\.$/, "");
 /** Replies to words in a typed answer. Whole words only, and the first match wins. */
 const HEARD: [pattern: RegExp, reply: string][] = [
   [/\b(no|nope)\b/i, "Refreshing. Sit down anyway."],
-  [/\b(yes|yeah|yep)\b/i, "We will see."],
   [/\b(chatgpt|claude|copilot|cursor|gemini|ai)\b/i, "And where is it now?"],
+  [/\b(yes|yeah|yep)\b/i, "We will see."],
   [/\b(idk|i don['’]?t know)\b/i, "That is at least an answer."],
   [/\bvibe([- ]?coded)?\b/i, "I can feel that."],
   [/\bhelp\b/i, "That is what the night is for."],
