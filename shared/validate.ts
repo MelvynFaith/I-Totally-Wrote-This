@@ -1,3 +1,4 @@
+import { PERSONAS, personaOf } from "./personas.js";
 import type { Card, Change, JudgeRequest, Match, Reading, SourceFile } from "./types.js";
 
 const MATCHES: Match[] = ["current", "partial", "old", "clown", "other", "vague"];
@@ -26,6 +27,10 @@ const speakable = (value: unknown): value is string => fits(value, 45) && !LABEL
 /** Praise for an answer that our own reading calls wrong: as the opening, or a clear verdict anywhere. */
 const PRAISE =
   /^\W*(correct|right|exactly|yes|yep|yeah|yup|true|great|good|nice|awesome|perfect|bingo|boom|nailed|spot on|love (it|that|this)(?! energy))\b|(?<!\bnot )(?<!n't )\b(you(['\u2019]re| are) right|you nailed|nailed it|you got it)\b/i;
+
+/** Telling off an answer that our own reading calls right. */
+const SCOLD =
+  /\bi['\u2019]?m (not )?(angry|mad|disappointed)\b|\bi (just |only )?expected\b|\bcode (says (no\b|otherwise|the opposite)|disagrees)/i;
 
 /** Words that approve of the code without saying what it does. */
 const EMPTY_WORDS = new Set(
@@ -73,12 +78,14 @@ export function checkReading(raw: any, request: JudgeRequest): Reading | null {
   const secrets = [...request.code, request.currentAnswer, request.oldAnswer, request.clownAnswer];
   // Before the press, a reply to an unfinished answer tends to give the rest away.
   const mayReply = !(canPress && request.earlier === null) && !(isWrong && PRAISE.test(raw.reply));
+  const scolds = match === "current" && SCOLD.test(raw.reply);
+  const reply = scolds ? PERSONAS[personaOf(request.persona)].replies.right : raw.reply;
   return {
     claim: raw.claim,
     match,
     playerQuote,
     codeLine: line,
-    reply: mayReply && speakable(raw.reply) ? raw.reply : "",
+    reply: mayReply && speakable(reply) ? reply : "",
     press: canPress && speakable(raw.press) && !givesAway(raw.press, request.question, secrets) ? raw.press : null,
   };
 }
