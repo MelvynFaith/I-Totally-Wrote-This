@@ -7,6 +7,8 @@ export interface TreeFile {
 
 const MAX_FILES = 10;
 const MAX_TOTAL = 60_000;
+/** With fewer files than this outside examples/, examples are read too. */
+const ENOUGH_FILES = 4;
 
 const SOURCE = /\.(js|jsx|ts|tsx|mjs|py|java|go|rb|php|cs|dart|kt|rs|vue|svelte|c|cpp|sql)$/i;
 const SKIP_FOLDER =
@@ -14,6 +16,7 @@ const SKIP_FOLDER =
 const SKIP_NAME =
   /(^\.env|^test_|_test\.|\.test\.|\.spec\.|Tests?\.(java|kt|cs)$|\.min\.|\.config\.|^config\.|^settings\.|\.g\.dart$|\.freezed\.dart$|\.d\.ts$|\.generated\.|mock)/i;
 const SECRET_NAME = /secret|credential|passwd|api[-_]?key|private[-_]?key/i;
+const EXAMPLE = /(^|\/)examples?\//i;
 const BEHAVIOUR =
   /service|route|api|controller|cart|checkout|order|auth|pay|price|fee|bid|escrow|wallet|grade|score|submission|util|rule|limit|schedule|status|sandbox|domain|handler/gi;
 
@@ -44,14 +47,16 @@ export function isReadable({ path, size }: TreeFile): boolean {
 
 function score({ path, size }: TreeFile): number {
   const words = new Set(path.toLowerCase().match(BEHAVIOUR));
-  return 2 * words.size + (size >= 1_500 && size <= 12_000 ? 1 : 0);
+  return 2 * words.size + (size >= 1_500 && size <= 12_000 ? 1 : 0) - (EXAMPLE.test(path) ? 100 : 0);
 }
 
 const folderOf = (path: string) => path.slice(0, path.lastIndexOf("/") + 1);
 
 /** Best files first. Every file already taken from a folder makes its neighbours less attractive. */
 export function pickFiles<T extends TreeFile>(tree: T[]): T[] {
-  const left = tree.filter(isReadable).map((file) => ({ file, score: score(file) }));
+  const readable = tree.filter(isReadable);
+  const main = readable.filter((file) => !EXAMPLE.test(file.path));
+  const left = (main.length >= ENOUGH_FILES ? main : readable).map((file) => ({ file, score: score(file) }));
   const taken: T[] = [];
   let total = 0;
   while (left.length > 0 && taken.length < MAX_FILES) {

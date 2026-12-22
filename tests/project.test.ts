@@ -72,6 +72,17 @@ test("prefers behaviour, spreads over folders, and respects both limits", () => 
   expect(pickFiles([])).toEqual([]);
 });
 
+test("examples are read only when there is too little other code, and then last", () => {
+  const examples = Array.from({ length: 12 }, (_, i) => ({ path: `examples/auth${i}/route.ts`, size: 2_000 }));
+  const main = Array.from({ length: 4 }, (_, i) => ({ path: `lib/f${i}.ts`, size: 2_000 }));
+  const picked = (tree: typeof main) => pickFiles(tree).map((file) => file.path);
+  expect(picked([...examples, ...main])).toEqual(main.map((file) => file.path));
+  const few = picked([...examples, ...main.slice(0, 3)]);
+  expect(few).toHaveLength(10);
+  expect(few.slice(0, 3)).toEqual(["lib/f0.ts", "lib/f1.ts", "lib/f2.ts"]);
+  expect(picked(examples)).toHaveLength(10);
+});
+
 const FAKE_KEY = "abcd1234".repeat(4);
 test.each([
   `const apiKey = "${FAKE_KEY}";`,
