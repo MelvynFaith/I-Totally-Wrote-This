@@ -1,5 +1,7 @@
+import book from "../art/assets/read.png";
+import ask from "../art/assets/ask.png";
 import { useEffect, useRef, type Dispatch } from "react";
-import { ASK_COST, CHANGE_AT, READ_COST } from "../../shared/balance.js";
+import { ASK_COST, CHANGE_AT, NIGHT_MINUTES, READ_COST } from "../../shared/balance.js";
 import { changedCode } from "../../shared/change.js";
 import { changeMessage, CLOWN_WARNING } from "../../shared/lines.js";
 import { BedroomNight } from "../art/BedroomNight.js";
@@ -17,10 +19,15 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
   const openCard = open && card(open.cardId);
   const code = useRef<HTMLElement>(null);
 
-  // On a phone the code opens below all four cards.
+  const alert = useRef<HTMLDivElement>(null);
+  const latest = useRef<HTMLDivElement>(null);
+  const last = log.at(-1);
   useEffect(() => {
-    if (open) code.current?.scrollIntoView({ block: "nearest" });
-  }, [open]);
+    // The change takes priority even if reading a snippet triggered it.
+    if (changed && changed.minute === minute) alert.current?.scrollIntoView({ block: "center" });
+    else if (last?.action === "ask") latest.current?.scrollIntoView({ block: "nearest" });
+    else if (open) code.current?.scrollIntoView({ block: "nearest" });
+  }, [changed, minute, last, open]);
 
   const messages = log
     .map((entry, i) => ({ entry, i }))
@@ -42,18 +49,23 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
 
   return (
     <main className="night">
-      <header>
-        <h1>{clock(minute)}</h1>
-        <p>The demo is at 5 AM. Time moves only when you act.</p>
+      <header className="wake">
+        <BedroomNight hour={minute >= NIGHT_MINUTES ? 5 : changed ? 3 : 1} />
+        <div>
+          <h1>{clock(minute)}</h1>
+          <p>The demo is at 5 AM. Time moves only when you act.</p>
+          <progress aria-label="Study time left" value={NIGHT_MINUTES - minute} max={NIGHT_MINUTES} />
+          <strong>{NIGHT_MINUTES - minute} min left</strong>
+        </div>
       </header>
-
-      {/* The drawn clock shows 3:00, so the room appears only once it is that late. */}
       {changed && (
-        <div className="wake">
-          <BedroomNight />
-          <p className="banner" role="alert">
-            {clock(changed.minute)} · OpenClown: {changeMessage(card(changed.cardId).title)}
-          </p>
+        <div ref={alert} className="banner slam" role="alert">
+          <OpenClownFace mood="Happy" />
+          <div>
+            <strong>3 AM · OpenClown changed your code</strong>
+            <p>{changeMessage(card(changed.cardId).title)}</p>
+            <span className="small">Only in the game. Your real repo is untouched.</span>
+          </div>
         </div>
       )}
 
@@ -67,14 +79,14 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
             <p className="small">Read {reads(state, c.id)} times</p>
             <div className="row">
               <button disabled={!fits(state, "read")} onClick={() => dispatch({ type: "READ", cardId: c.id })}>
-                Read the code ({READ_COST} min)
+                <img className="icon" src={book} alt="" /> Read the code ({READ_COST} min)
               </button>
               <button
                 className="quiet"
                 disabled={!fits(state, "ask")}
                 onClick={() => dispatch({ type: "ASK_CLOWN", cardId: c.id })}
               >
-                Ask OpenClown ({ASK_COST} min)
+                <img className="icon" src={ask} alt="" /> Ask OpenClown ({ASK_COST} min)
               </button>
             </div>
           </li>
@@ -106,8 +118,8 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
           </p>
         </div>
         {messages.map((m) => (
-          <div key={m.key} className="message">
-            <OpenClownFace />
+          <div key={m.key} ref={latest} className="message">
+            <OpenClownFace mood={m.key === "change" ? "Happy" : "IdleClown"} />
             <p className="speech">
               <span className="small">
                 {clock(m.minute)} · {m.about}

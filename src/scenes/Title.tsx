@@ -1,3 +1,4 @@
+import { TitleArt } from "../art/TitleArt.js";
 import { useState } from "react";
 import { SAMPLE_PROJECT } from "../../shared/sample.js";
 import { BedroomNight } from "../art/BedroomNight.js";
@@ -8,13 +9,10 @@ export function Title({ onSample, onRepo }: { onSample: () => void; onRepo: (url
     <main className="title">
       <div className="intro">
         <div>
-          <h1>I Totally Wrote This</h1>
-          <p className="story">An AI built your project. It works. In the morning, a lecturer asks you how.</p>
-          <ol>
-            <li>Tonight, read your code or ask the AI. There is no time for everything.</li>
-            <li>In the morning, answer three questions in your own words.</li>
-            <li>See which parts you could not explain.</li>
-          </ol>
+          <TitleArt />
+          <p className="story">AI built your project. At 5 AM, you have to explain it.</p>
+          <p>Spend the night reading code or ask OpenClown for shortcuts. One of its four answers is wrong.</p>
+          <p>Face three questions. Bluff and your own code can give you away.</p>
         </div>
         <BedroomNight />
       </div>
@@ -37,7 +35,7 @@ export function Title({ onSample, onRepo }: { onSample: () => void; onRepo: (url
             maxLength={200}
             required
           />
-          <button type="submit">Defend mine</button>
+          <button type="submit">Defend mine →</button>
         </form>
         <div className="door">
           <button type="button" className="big" onClick={onSample}>
