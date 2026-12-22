@@ -12,6 +12,8 @@ import { Lecturer, Meter } from "../ui/bits.js";
 import { CodeView } from "../ui/CodeView.js";
 import "./Demo.css";
 import { countdown } from "../settings.js";
+import { tick } from "../core/cue.js";
+import { play } from "../sound.js";
 import type { Card } from "../../shared/types.js";
 
 /** The card's code with the overnight change shown on its own line. Only for the evidence step. */
@@ -89,6 +91,8 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
     return countdown(
       remaining.current,
       (ms) => {
+        const sound = tick(remaining.current!, ms);
+        if (sound) play(sound);
         remaining.current = ms;
         setLeft(ms);
       },
