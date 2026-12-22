@@ -2,6 +2,8 @@ import { useEffect, useRef, type Dispatch } from "react";
 import { ASK_COST, CHANGE_AT, READ_COST } from "../../shared/balance.js";
 import { changedCode } from "../../shared/change.js";
 import { changeMessage, CLOWN_WARNING } from "../../shared/lines.js";
+import { BedroomNight } from "../art/BedroomNight.js";
+import { OpenClownFace } from "../art/OpenClownFace.js";
 import { fits, reads } from "../core/night.js";
 import type { Event, RunState } from "../core/reducer.js";
 import { CodeView } from "../ui/CodeView.js";
@@ -45,10 +47,14 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
         <p>The demo is at 5 AM. Time moves only when you act.</p>
       </header>
 
+      {/* The drawn clock shows 3:00, so the room appears only once it is that late. */}
       {changed && (
-        <p className="banner" role="alert">
-          {clock(changed.minute)} · OpenClown: {changeMessage(card(changed.cardId).title)}
-        </p>
+        <div className="wake">
+          <BedroomNight />
+          <p className="banner" role="alert">
+            {clock(changed.minute)} · OpenClown: {changeMessage(card(changed.cardId).title)}
+          </p>
+        </div>
       )}
 
       <ul className="cards">
@@ -93,16 +99,22 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
 
       <section className="chat" aria-label="Messages from OpenClown" aria-live="polite">
         <h2>OpenClown</h2>
-        <p className="speech">
-          hey!! i built all of this, ask me anything. <strong>{CLOWN_WARNING}</strong>
-        </p>
-        {messages.map((m) => (
-          <p key={m.key} className="speech">
-            <span className="small">
-              {clock(m.minute)} · {m.about}
-            </span>
-            {m.text}
+        <div className="message">
+          <OpenClownFace />
+          <p className="speech">
+            hey!! i built all of this, ask me anything. <strong>{CLOWN_WARNING}</strong>
           </p>
+        </div>
+        {messages.map((m) => (
+          <div key={m.key} className="message">
+            <OpenClownFace />
+            <p className="speech">
+              <span className="small">
+                {clock(m.minute)} · {m.about}
+              </span>
+              {m.text}
+            </p>
+          </div>
         ))}
       </section>
 

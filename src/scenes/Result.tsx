@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { changedCode } from "../../shared/change.js";
 import { FINDING_NAMES } from "../../shared/lines.js";
+import { GradeBadge } from "../art/GradeBadge.js";
 import type { RunState } from "../core/reducer.js";
 import { codeLink, copyText, grade, headline, studyList, tally } from "../core/result.js";
 import { Meter } from "../ui/bits.js";
@@ -50,9 +51,14 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
           </>
         )}
         {letter ? (
-          <h1 className="grade">
-            Grade {letter} <span className="small">{points} of 90 points</span>
-          </h1>
+          <div className="award slam">
+            <div className="badge">
+              <GradeBadge grade={letter} />
+            </div>
+            <h1 className="grade">
+              Grade {letter} <span className="small">{points} of 90 points</span>
+            </h1>
+          </div>
         ) : (
           <h1>Too much in dispute to grade.</h1>
         )}

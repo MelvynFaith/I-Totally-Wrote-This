@@ -1,12 +1,23 @@
 import { useState } from "react";
 import { SAMPLE_PROJECT } from "../../shared/sample.js";
+import { BedroomNight } from "../art/BedroomNight.js";
 
 export function Title({ onSample, onRepo }: { onSample: () => void; onRepo: (url: string) => void }) {
   const [url, setUrl] = useState("");
   return (
     <main className="title">
-      <h1>I Totally Wrote This</h1>
-      <p>You vibe-coded the whole project. It works. The demo is in the morning.</p>
+      <div className="intro">
+        <div>
+          <h1>I Totally Wrote This</h1>
+          <p className="story">An AI built your project. It works. In the morning, a lecturer asks you how.</p>
+          <ol>
+            <li>Tonight, read your code or ask the AI. There is no time for everything.</li>
+            <li>In the morning, answer three questions in your own words.</li>
+            <li>See which parts you could not explain.</li>
+          </ol>
+        </div>
+        <BedroomNight />
+      </div>
       <div className="doors">
         <form
           className="door"

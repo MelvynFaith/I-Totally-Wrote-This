@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { METER_MAX } from "../../shared/balance.js";
 
 export function Lecturer({ children }: { children: ReactNode }) {
@@ -10,14 +10,23 @@ export function Lecturer({ children }: { children: ReactNode }) {
   );
 }
 
-export function Meter({ value, caught }: { value: number; caught: boolean }) {
+const percent = (value: number) => `${(value / METER_MAX) * 100}%`;
+
+/** With `from`, the bar visibly moves from the old value to the new one. */
+export function Meter({ value, caught, from }: { value: number; caught: boolean; from?: number }) {
+  // Higher is worse, so the bar turns from green to red.
+  const level = value >= 70 ? "high" : value >= 40 ? "mid" : "low";
   return (
     <div className="meter">
-      <label>
+      <span>
         LARP meter {value}/{METER_MAX}
-        {/* Higher is worse, so the bar turns from green to red. */}
-        <meter min={0} max={METER_MAX} low={40} high={70} optimum={0} value={value} />
-      </label>
+      </span>
+      <div className="track" role="meter" aria-label="LARP meter" aria-valuemin={0} aria-valuemax={METER_MAX} aria-valuenow={value}>
+        <div
+          className={from === undefined ? `fill ${level}` : `fill ${level} moving`}
+          style={{ width: percent(value), "--from": percent(from ?? value) } as CSSProperties}
+        />
+      </div>
       {caught && <span className="stamp">CAUGHT</span>}
     </div>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useState, type Dispatch } from "react";
 import { ERROR_LINES } from "../../shared/lines.js";
+import { LecturerDesk } from "../art/LecturerDesk.js";
 import type { Event, RunState } from "../core/reducer.js";
 import { Lecturer } from "../ui/bits.js";
 
@@ -38,6 +39,9 @@ export function ColdOpen({ state, dispatch, onSample, onBack }: Props) {
 
   return (
     <main className="cold">
+      <div className="desk">
+        <LecturerDesk />
+      </div>
       {!project ? (
         <p>Opening your repo…</p>
       ) : (

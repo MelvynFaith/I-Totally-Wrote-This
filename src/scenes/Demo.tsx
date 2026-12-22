@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch } from "react";
 import { FINDING_NAMES } from "../../shared/lines.js";
+import { LecturerDesk } from "../art/LecturerDesk.js";
 import { choices, currentCard, currentCode, isChanged, MAX_ANSWER, QUESTIONS } from "../core/demo.js";
 import type { Event, RunState } from "../core/reducer.js";
 import { tally } from "../core/result.js";
@@ -22,13 +23,16 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
 
   // Keeps keyboard and screen reader users at the new step.
   useEffect(() => {
-    if (!typing) stage.current?.focus();
+    if (typing) return;
+    stage.current?.focus({ preventScroll: true });
+    stage.current?.scrollIntoView({ block: step === "evidence" ? "start" : "nearest" });
   }, [step, index, typing]);
   useEffect(() => {
     if (step === "pressed" || step === "evidence") setText("");
   }, [step, index]);
 
   const turn = turns.at(-1);
+  const before = tally(turns.slice(0, -1)).meter;
   const disputes = turns.filter((t) => t.disputed).length;
   const send = () => text.trim() && onAnswer(text);
   const dontKnow = (
@@ -43,17 +47,22 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
         <p>
           Question {index + 1} of {QUESTIONS}
         </p>
-        <Meter value={meter} caught={caught} />
+        {step !== "evidence" && <Meter value={meter} caught={caught} />}
       </header>
 
-      <Lecturer>
-        <p className="small">
-          {card.title}: {card.label}
-          {isChanged(state, card) && <span className="stamp">CHANGED</span>}
-        </p>
-        <p>{card.question}</p>
-        {step === "pressed" && <p>{draft.press}</p>}
-      </Lecturer>
+      <div className="asking">
+        <div className="desk">
+          <LecturerDesk />
+        </div>
+        <Lecturer>
+          <p className="small">
+            {card.title}: {card.label}
+            {isChanged(state, card) && <span className="stamp">CHANGED</span>}
+          </p>
+          <p>{card.question}</p>
+          {step === "pressed" && <p>{draft.press}</p>}
+        </Lecturer>
+      </div>
 
       <section ref={stage} tabIndex={-1} aria-live="polite">
         {typing && (
@@ -125,19 +134,23 @@ export function Demo({ state, dispatch, onAnswer }: Props) {
         )}
 
         {step === "evidence" && turn && (
-          <div className="slam">
-            <h2 className={`finding ${turn.finding}`}>{FINDING_NAMES[turn.finding]}</h2>
+          <div className={`verdict ${turn.finding}`}>
+            <h2 className="finding slam">{FINDING_NAMES[turn.finding]}</h2>
             <div className="evidence">
-              <div>
+              <div className="said slam">
                 <p className="small">You said</p>
                 {turn.answers.map((said, i) => (
                   <blockquote key={i}>{said}</blockquote>
                 ))}
               </div>
-              <div>
+              <div className="real slam">
                 <p className="small">Your code says</p>
                 <CodeView path={card.path} start={card.start} code={currentCode(state, card)} highlight={turn.lines} />
               </div>
+            </div>
+            <div className="swing">
+              <Meter value={meter} from={before} caught={caught} />
+              <strong>{meter === before ? "no change" : `${meter > before ? "+" : ""}${meter - before}`}</strong>
             </div>
             <Lecturer>
               <p>{turn.reply}</p>
