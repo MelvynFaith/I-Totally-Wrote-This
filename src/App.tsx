@@ -1,7 +1,8 @@
-import { Component, useEffect, useReducer, useRef, type ReactNode } from "react";
+import { Component, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { SAMPLE_CARDS, SAMPLE_PROJECT } from "../shared/sample.js";
 import { ApiFailure, fetchCards, fetchProject, judge } from "./api.js";
 import { judgeRequest } from "./core/demo.js";
+import { roasts } from "./core/roasts.js";
 import { initialState, reducer } from "./core/reducer.js";
 import { ColdOpen } from "./scenes/ColdOpen.js";
 import { Demo } from "./scenes/Demo.js";
@@ -14,6 +15,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 function Game() {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const [repoRoasts, setRepoRoasts] = useState<string[]>([]);
   // Each load gets a new number, so replies for an abandoned run are dropped.
   const run = useRef(0);
 
@@ -37,6 +39,7 @@ function Game() {
     try {
       const found = await fetchProject(url);
       if (run.current !== runId) return;
+      setRepoRoasts(roasts(found));
       dispatch({ type: "PROJECT_ARRIVED", runId, project: found.project, fileNames: found.fileNames });
       const { cards } = await fetchCards(found);
       dispatch({ type: "CARDS_ARRIVED", runId, cards });
@@ -65,7 +68,7 @@ function Game() {
     case "title":
       return <Title onSample={playSample} onRepo={playRepo} />;
     case "cold":
-      return <ColdOpen key={state.runId} state={state} dispatch={dispatch} onSample={playSample} onBack={toTitle} />;
+      return <ColdOpen key={state.runId} state={state} roasts={repoRoasts} dispatch={dispatch} onSample={playSample} onBack={toTitle} />;
     case "night":
       return <Night state={state} dispatch={dispatch} />;
     case "demo":

@@ -6,14 +6,18 @@ import { rng, shuffle } from "../core/rng.js";
 import { Lecturer } from "../ui/bits.js";
 import "./ColdOpen.css";
 
+const ROAST_SECONDS = 8;
+
 interface Props {
   state: RunState;
+  /** What the lecturer says about the repo while the questions are made. */
+  roasts: string[];
   dispatch: Dispatch<Event>;
   onSample: () => void;
   onBack: () => void;
 }
 
-export function ColdOpen({ state, dispatch, onSample, onBack }: Props) {
+export function ColdOpen({ state, roasts, dispatch, onSample, onBack }: Props) {
   const { project, coldAnswer, cards, loadError, fileNames } = state;
   const [text, setText] = useState("");
   const [seconds, setSeconds] = useState(0);
@@ -92,6 +96,11 @@ export function ColdOpen({ state, dispatch, onSample, onBack }: Props) {
           <p>
             Making questions from your code. This usually takes about 45 seconds. <strong>{seconds}s</strong>
           </p>
+          {project && roasts.length > 0 && (
+            <Lecturer>
+              <p>{roasts[Math.floor(seconds / ROAST_SECONDS) % roasts.length]}</p>
+            </Lecturer>
+          )}
           <ul className="files" aria-hidden="true">
             {fileNames.length > 0 &&
               Array.from({ length: Math.min(6, fileNames.length) }, (_, i) => {
