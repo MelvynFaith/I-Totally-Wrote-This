@@ -18,6 +18,16 @@ test("impacts stay on evidence and the heavy reaction plays only on first captur
   const card = state.cards.find((c) => c.id !== state.changed?.cardId)!;
   state = { ...state, choicesOnly: true, step: "choices", order: [card.id, card.id, card.id] };
   const start = state;
+  expect(view()).toContain("<kbd");
+  const changed = state.cards.find((c) => c.id === state.changed?.cardId)!;
+  state = { ...start, order: [changed.id] };
+  act({ type: "CHOOSE", choice: changed.answer });
+  expect(view()).toContain("Idle.gif");
+  act({ type: "SURE" });
+  expect(view()).toContain("Frustrated.gif");
+  expect(view()).toContain("Frustrated.png");
+
+  state = start;
   act({ type: "CHOOSE", choice: card.answer });
   expect(view()).not.toContain("data-impact");
   act({ type: "SURE" });
@@ -29,6 +39,7 @@ test("impacts stay on evidence and the heavy reaction plays only on first captur
     expect(view()).not.toContain("data-impact");
     expect(view()).toContain("Idle.gif");
     act({ type: "SURE" });
+    expect(view()).toContain(expected === "caught" ? "Objection.gif" : "Angry.gif");
     if (expected) expect(view()).toContain(`data-impact="${expected}"`);
     else expect(view()).not.toContain("data-impact");
     act({ type: "NEXT" });

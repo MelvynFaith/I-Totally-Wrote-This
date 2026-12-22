@@ -1,3 +1,162 @@
+/* The board fills the top half. Keep the portrait at its native aspect ratio. */
+main.demo {
+  min-height: 100svh;
+  max-width: none;
+  padding: 0;
+  position: relative;
+  background: linear-gradient(#242135, #12111a);
+}
+.demo .desk {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  justify-items: center;
+  width: 100%;
+  max-width: none;
+  height: 50svh;
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(#283948 0 87%, #616976 87% 89%, #bebeb4 89%);
+  border: 0;
+  border-bottom: 4px solid var(--accent);
+}
+.demo .desk picture {
+  height: 100%;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 960 / 534;
+  mask-image: linear-gradient(to right, transparent 7%, black 17% 83%, transparent 93%);
+}
+.demo .desk img { height: 100%; width: auto; }
+.demo .desk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0c1124bd, transparent 37% 63%, #0c1124bd);
+  z-index: 1;
+  pointer-events: none;
+}
+.demo .burst { z-index: 2; }
+.demo header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  position: absolute;
+  /* Keep the upstream settings strip clear of the score and meter. */
+  inset: 3.5rem 0 auto;
+  z-index: 3;
+  align-items: flex-start;
+  margin: 0;
+  padding: clamp(1rem, 2.4vw, 2.5rem);
+}
+.demo .progress, .demo header > .meter, .demo .swing {
+  padding: .75rem 1rem;
+  background: #12111ae8;
+  border: 2px solid #686380;
+  box-shadow: 0 4px #08070d73;
+}
+.demo .progress p { margin-bottom: .5rem; }
+.demo header > .meter, .demo .swing { width: min(28vw, 23rem); min-width: 0; }
+.demo .swing { margin: 0; gap: .5rem; }
+.demo .swing strong { font-size: 1.125rem; max-width: 4.5rem; color: var(--impact, var(--accent)); }
+.demo header .meter:has(.caught) { padding-top: 2.3rem; }
+.demo header .caught { top: 0; }
+.demo > section {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: clamp(1.5rem, 5vw, 6rem);
+  align-items: start;
+  width: min(100%, 85rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4svh, 3rem) clamp(1rem, 4vw, 4rem) 2rem;
+}
+.demo .lecturer {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.demo .lecturer strong:first-child { color: var(--accent); }
+.demo .lecturer p:not(.small) { font-size: clamp(1.25rem, 1.7vw, 1.75rem); line-height: 1.45; }
+.demo .lecturer .small { margin: .5rem 0 1rem; }
+.demo .answer-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.answer-label span { color: var(--dim); font: 1rem var(--mono); }
+.demo textarea { resize: vertical; margin-block: .75rem 1rem; display: block; }
+.demo .choices p { margin: 0; color: var(--dim); font-size: 1rem; }
+.demo .choices button:not(:last-child) {
+  display: flex;
+  align-items: center;
+  padding: .65rem .75rem;
+  gap: .75rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+.demo kbd {
+  font: 1rem/1.6 var(--mono);
+  text-align: center;
+  color: var(--accent);
+  border: 1px solid var(--lilac, #7d77a6);
+  background: var(--bg);
+  flex: 0 0 1.75rem;
+}
+.demo .choices button:hover, .demo .choices button:focus-visible { border-color: var(--accent); }
+.demo .stakes { font-size: 1rem; }
+.demo .verdict { grid-column: 1 / -1; }
+.demo .decision {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.demo .decision h2 { margin: 0; font-size: clamp(2rem, 3.5vw, 3.5rem); }
+.demo .decision .lecturer { max-width: 55%; }
+.demo .decision p:not(.small) { font-size: 1.125rem; margin: 0; }
+.demo .verdict .row { margin-top: 1.5rem; }
+.demo[data-step="evidence"] .desk { height: 37svh; }
+@media (max-width: 55.99rem), (max-aspect-ratio: 11/10) {
+  .demo header {
+    position: relative;
+    inset: auto;
+    align-items: center;
+    background: #12111a;
+    padding: .65rem 1rem;
+    gap: .75rem;
+  }
+  .demo .progress, .demo header > .meter, .demo .swing {
+    border: none;
+    padding: 0;
+    box-shadow: none;
+    width: auto;
+    flex: 1 1 15rem;
+  }
+  .demo .progress { display: flex; align-items: center; gap: .5rem; }
+  .demo .progress p { margin: 0; font-size: .875rem; }
+  .demo .rounds { flex: 1; }
+  .demo .rounds li { min-width: 0; padding: .25rem; gap: .25rem; font-size: .8rem; }
+  .demo .rounds b { font-size: .875rem; }
+  .demo .meter { font-size: .875rem; line-height: 1.45; }
+  .demo .track { height: .75rem; }
+  .demo .desk, .demo[data-step="evidence"] .desk { height: min(32svh, 65vw); }
+  .demo > section { grid-template-columns: minmax(0,1fr); padding: 1.25rem 1rem 2rem; gap: 1rem; }
+  .demo .decision { display: block; }
+  .demo .decision .lecturer { max-width: none; margin-top: .75rem; }
+  .demo .lecturer .small { margin: .3rem 0 .5rem; }
+  .demo .answer-label { font-size: 1rem; }
+  .demo textarea { font-size: 1.125rem; }
+}
+@media (min-width: 56rem) and (max-width: 70rem) {
+  .demo .swing { width: 33vw; }
+  .demo .swing .icon { display: none; }
+}
+
 .overnight { display: block; margin: .35rem 0; border-block: 2px dashed var(--accent); }
 .overnight .who { display: block; padding: .15rem .75rem; color: var(--accent); font-weight: 700; }
 .overnight del, .overnight ins { display: block; text-decoration: none; }
