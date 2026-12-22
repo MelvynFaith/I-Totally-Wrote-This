@@ -36,7 +36,7 @@ export function drawReportCard(state: RunState): HTMLCanvasElement {
   box(INK.gold, 0, 0, W, H);
   box(INK.wall, 12, 12, W - 24, H - 24);
   text("I TOTALLY WROTE THIS", 60, 88, 40, INK.gold);
-  text("i-totally-wrote-this.vercel.app", 725, 86, 22, INK.mist);
+  text("itotallywrotethis.app", 858, 86, 22, INK.mist);
 
   const pixel = 11;
   if (letter) for (const [ink, x, y, w, h] of badges[letter]) box(INK[ink], 60 + x * pixel, 140 + y * pixel, w * pixel, h * pixel);
