@@ -1,58 +1,39 @@
-import { OpenClownFace } from "../art/OpenClownFace.js";
-import { TitleArt } from "../art/TitleArt.js";
 import { useState } from "react";
-import { SAMPLE_PROJECT } from "../../shared/sample.js";
-import { BedroomNight } from "../art/BedroomNight.js";
+import { StudyRoom } from "../art/StudyRoom.js";
+import { TitleArt } from "../art/TitleArt.js";
+import "./Title.css";
 
 export function Title({ onSample, onRepo }: { onSample: () => void; onRepo: (url: string) => void }) {
   const [url, setUrl] = useState("");
+  const [custom, setCustom] = useState(false);
   return (
     <main className="title">
-      <div className="intro">
-        <div>
-          <TitleArt />
-          <p className="story">AI built your project. At 5 AM, you have to explain it.</p>
-          <p>Four hours to study. Three questions to survive. Read the code or trust OpenClown. One of its four summaries is wrong.</p>
-        </div>
-        <div className="bedroom">
-          <BedroomNight />
-          <div className="ping">
-            <OpenClownFace />
-            <span><strong>OpenClown</strong>just tell him you wrote it :)</span>
+      <StudyRoom />
+      <TitleArt />
+      {!custom ? (
+        <>
+          <p className="premise">AI built your project.<br />At <strong>5 AM</strong>, you have to explain it.</p>
+          <div className="start-menu">
+            <button onClick={onSample}>No repo? Defend ours.</button>
+            <button className="quiet" onClick={() => setCustom(true)}>Defend my repo</button>
           </div>
-        </div>
-      </div>
-      <div className="doors">
-        <form
-          className="door"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (url.trim()) onRepo(url.trim());
-          }}
-        >
-          <label htmlFor="repo">Paste your GitHub repo</label>
-          <input
-            id="repo"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="github.com/you/your-project"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={200}
-            required
-          />
-          <button type="submit">Defend mine →</button>
+          <p className="rules">Four hours. Three questions. One AI lie.</p>
+        </>
+      ) : (
+        <form className="start-menu repo-menu" onSubmit={event => {
+          event.preventDefault();
+          if (url.trim()) onRepo(url.trim());
+        }} onKeyDown={event => {
+          if (event.key === "Escape") setCustom(false);
+        }}>
+          <label htmlFor="repo">Paste your public GitHub repo</label>
+          <input id="repo" autoFocus value={url} onChange={event => setUrl(event.target.value)}
+            placeholder="github.com/you/your-project" autoComplete="off" spellCheck={false} maxLength={200} required />
+          <p className="small">Your public code is sent to an AI service to make the questions. We do not store it.</p>
+          <button type="submit" disabled={!url.trim()}>Defend mine →</button>
+          <button type="button" className="quiet" onClick={() => setCustom(false)}>Back</button>
         </form>
-        <div className="door">
-          <button type="button" className="big" onClick={onSample}>
-            No repo? Defend ours.
-          </button>
-          <p className="small">
-            {SAMPLE_PROJECT.name}, a real project built by our team ({SAMPLE_PROJECT.owner}).
-          </p>
-        </div>
-      </div>
-      <p className="small">Your public code is sent to an AI service to make the questions. We do not store it.</p>
+      )}
     </main>
   );
 }

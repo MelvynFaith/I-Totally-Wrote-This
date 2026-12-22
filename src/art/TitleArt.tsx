@@ -13,7 +13,7 @@ for (const [line, text] of ["I TOTALLY", "WROTE THIS"].entries()) {
   for (const [index, char] of [...text].entries()) {
     letters[char]?.forEach((row, y) => {
       for (let x = 0; x < 5; x++) {
-        if (row & (16 >> x)) blocks.push([line ? "gold" : "cream", 6 * index + x, line * 10 + y, 1, 1]);
+        if (row & (16 >> x)) blocks.push([line ? "gold" : "cream", (line ? 0 : 3) + 6 * index + x, line * 10 + y, 1, 1]);
       }
     });
   }
