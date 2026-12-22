@@ -1,1 +1,4 @@
 .excuses { margin-top: 1rem; }
+.cold form > button { margin-top: .5rem; }
+/* The one-tap excuses are half the joke, so they must fit on a laptop screen. */
+@media (max-height: 50rem) { .cold .desk { max-width: 22rem; } }

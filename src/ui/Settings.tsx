@@ -58,10 +58,10 @@ export function Settings({ settings, onChange, onOpen, onQuit }: Props) {
       <dialog ref={help} className="settings" aria-labelledby="help-title" onClose={() => onOpen(false)}>
         <h2 id="help-title">How to play</h2>
         <ol>
-          <li>You have one night. Read your code or ask OpenClown.</li>
-          <li>At 3 AM, OpenClown changes one line.</li>
-          <li>Answer three questions, then say how sure you are.</li>
-          <li>Study what you could not explain.</li>
+          <li>You have one night. Read your code, or ask OpenClown. It is faster, and it lies once.</li>
+          <li>Something happens at 3 AM.</li>
+          <li>Answer three questions, then say how sure you are. A sure bluff fills the LARP meter.</li>
+          <li>“I don't know” beats a bluff. Then study what you missed.</li>
         </ol>
         <button type="button" onClick={() => help.current?.close()}>
           Got it
@@ -115,7 +115,7 @@ export function Settings({ settings, onChange, onOpen, onQuit }: Props) {
           endings found: {records.endings.length} of {Object.keys(OUTCOMES).length}.
         </p>
         {records.endings.length > 0 && <p>{records.endings.map((id) => OUTCOMES[id].title).join(" · ")}</p>}
-        <div className="row">
+        <div className="row foot">
           <button type="button" onClick={close}>
             Close
           </button>

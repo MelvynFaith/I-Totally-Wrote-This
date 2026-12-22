@@ -60,3 +60,10 @@
   .takeover .second { animation: arrive .25s 1.8s backwards; }
 }
 @keyframes arrive { from { opacity: 0; transform: translateY(.6rem); } }
+/* One long reply must not stretch the card beside it. */
+.night .cards { align-items: start; }
+@media (max-height: 47rem) {
+  .takeover { gap: .5rem; }
+  .takeover .room { width: min(22rem, 80%); }
+  .takeover .clown { width: 6.5rem; }
+}

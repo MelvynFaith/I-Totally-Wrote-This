@@ -10,7 +10,7 @@ export function CodeView({ path, start, code, highlight = [] }: Props) {
   return (
     <figure className="code">
       <figcaption>
-        {path} · lines {start}–{start + code.length - 1}
+        {path} · {code.length === 1 ? `line ${start}` : `lines ${start}–${start + code.length - 1}`}
       </figcaption>
       <pre>
         {code.map((line, i) => {
