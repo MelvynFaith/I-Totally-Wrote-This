@@ -1,3 +1,5 @@
+import still from "./assets/DeskClown.png";
+import walk from "./assets/WalkingClown.gif";
 import { memo } from "react";
 import { INK } from "./pixels.js";
 
@@ -128,6 +130,11 @@ export const StudyRoom = memo(function StudyRoom() {
       <path fill="#d79884" d="M245 177h3v2h-3z"/>
       <path fill="#cbb9a2" d="M237 174h5v1h-5zM251 174h5v1h-5z"/>
       <path className="tail" fill="#141326" d="M279 178h13v-3h5v-7h-4v-4h6v2h3v12h-4v3h-5v2h-14z"/>
+      <g className="desk-walker">
+        <ellipse cx="93" cy="197" rx="8" ry="1.5" fill={INK.black} opacity=".55" />
+        <image className="walker-still" href={still} x="85" y="181" width="16" height="16" />
+        <image className="walker-steps" href={walk} x="85" y="181" width="16" height="16" />
+      </g>
     </svg>
   );
 });

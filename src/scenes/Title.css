@@ -91,3 +91,12 @@ main.title {
 @keyframes rise { from { transform: translateY(2px); opacity: 0; } 35% { opacity: .55; } to { transform: translateY(-6px); opacity: 0; } }
 @keyframes twitch { 0%, 82%, 100% { transform: none; } 86%, 94% { transform: rotate(-10deg); } 90% { transform: rotate(-4deg); } }
 @keyframes breathe { 50% { opacity: .75; } }
+
+.desk-walker image { image-rendering: pixelated; }
+.walker-steps { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .walker-steps { display: inline; }
+  .walker-still { display: none; }
+  .desk-walker { animation: cross-desk 10.4s steps(174) infinite alternate; }
+}
+@keyframes cross-desk { to { transform: translateX(174px); } }

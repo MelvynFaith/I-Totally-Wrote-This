@@ -2,7 +2,7 @@ import { Scorecard, verdictText } from "../ui/Scorecard.js";
 import { useEffect, useState } from "react";
 import { changedCode } from "../../shared/change.js";
 import { CLOWN_APOLOGY, FINDING_NAMES } from "../../shared/lines.js";
-import { OpenClownFace } from "../art/OpenClownFace.js";
+import deskClown from "../art/assets/DeskClown.png";
 import { GradeBadge } from "../art/GradeBadge.js";
 import { challengeText } from "../core/challenge.js";
 import { OUTCOMES, outcome } from "../core/outcome.js";
@@ -162,7 +162,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
       </section>
 
       <section>
-        <h2 className="row"><OpenClownFace mood="NervousClown" />OpenClown's tricks: not real problems in your code</h2>
+        <h2 className="tricks"><img src={deskClown} alt="" />OpenClown's tricks: not real problems in your code</h2>
         <article className="card">
           <h3>The wrong summary: {lied.title}</h3>
           <p className="small">It would have told you: “{lied.wrongSummary}”</p>

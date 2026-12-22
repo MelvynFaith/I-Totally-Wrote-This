@@ -67,9 +67,10 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
 
   // Keeps keyboard and screen reader users at the new step.
   useEffect(() => {
-    if (typing) return;
-    stage.current?.focus({ preventScroll: true });
-    stage.current?.closest("main")?.scrollIntoView();
+    if (!typing) stage.current?.focus({ preventScroll: true });
+    if (!typing || window.matchMedia("(min-width: 56rem)").matches) {
+      stage.current?.closest("main")?.scrollIntoView();
+    }
   }, [step, index, typing]);
   useEffect(() => {
     if (step === "pressed" || step === "evidence") setText("");
@@ -120,8 +121,14 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
   const finding = step === "evidence" ? turn?.finding : undefined;
   const before = tally(turns.slice(0, -1));
   const justCaught = !!finding && caught && !before.caught;
-  const mood = !finding ? "Idle" : justCaught ? "Objection" : finding === "right" ? "Smirk"
-    : ["wrong", "clown", "dodged"].includes(finding) ? "Sus" : "Idle";
+  const mood = (() => {
+    if (!finding) return "Idle";
+    if (justCaught) return "Objection";
+    if (finding === "right") return "Smirk";
+    if (finding === "dodged" || finding === "yesterday") return "Frustrated";
+    if (finding === "wrong" || finding === "clown") return turn?.confidence === "sure" ? "Angry" : "Sus";
+    return "Idle";
+  })();
   const delta = meter - before.meter;
   const impact = !finding ? undefined : justCaught ? "caught" : delta > 0 ? "miss" : finding === "right" ? "win" : undefined;
   const aside = step === "evidence" ? remark(state) : null;
@@ -134,21 +141,31 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
   );
 
   return (
-    <main className="demo" data-impact={impact}>
+    <main className="demo" data-impact={impact} data-step={step}>
       <header>
-        <p>
-          Question {index + 1} of {QUESTIONS}
-        </p>
-        <Scorecard state={state} />
-        {step !== "evidence" && <Meter value={meter} caught={caught} />}
+        <div className="progress">
+          <p>Question {index + 1} of {QUESTIONS}</p>
+          <Scorecard state={state} />
+        </div>
+        {step !== "evidence" ? <Meter value={meter} caught={caught} /> : (
+          <div className="swing">
+            <Meter value={meter} from={before.meter} caught={caught} />
+            <strong>{delta === 0 ? "no change" : `${delta > 0 ? "+" : ""}${delta}`}</strong>
+          </div>
+        )}
       </header>
 
-      <div className="asking">
-        <div className="desk">
-          {impact && <Burst />}
-          <LecturerDesk mood={mood} />
-        </div>
-        <Lecturer name={lecturer}>
+      <div className="desk">
+        {impact && <Burst />}
+        <LecturerDesk mood={mood} />
+      </div>
+
+      <section ref={stage} tabIndex={-1} aria-live="polite" onKeyDown={event => {
+        if (paused || step !== "choices" || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+        const choice = choices(state)[Number(event.key) - 1];
+        if (choice) dispatch({ type: "CHOOSE", choice });
+      }}>
+        {step !== "evidence" && <Lecturer name={lecturer}>
           <p className="small">
             {card.title}: {card.label}
             {isChanged(state, card) && <span className="stamp">CHANGED</span>}
@@ -156,10 +173,7 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
           <p>{card.question}</p>
           {step === "pressed" && <p>{draft.press}</p>}
           {typing && nudge && <p className="nudge">{nudge}</p>}
-        </Lecturer>
-      </div>
-
-      <section ref={stage} tabIndex={-1} aria-live="polite">
+        </Lecturer>}
         {typing && (
           <form
             onSubmit={(e) => {
@@ -176,7 +190,10 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
                 </div>
               </div>
             )}
-            <label htmlFor="answer">Your answer, in your own words</label>
+            <div className="answer-label">
+              <label htmlFor="answer">Your answer, in your own words</label>
+              <span>{text.length}/{MAX_ANSWER}</span>
+            </div>
             <textarea
               id="answer"
               key={`${index}-${step}-${card.id}`}
@@ -187,15 +204,12 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
               onChange={(e) => setText(e.target.value)}
               onPaste={() => setNudge("You typed that very fast.")}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
                   send();
                 }
               }}
             />
-            <p className="small">
-              {text.length}/{MAX_ANSWER}
-            </p>
             <div className="row">
               <button type="submit" disabled={!text.trim()}>
                 Answer
@@ -212,8 +226,9 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
         {step === "choices" && (
           <div className="choices">
             <p>Pick the answer you would give.</p>
-            {choices(state).map((choice) => (
+            {choices(state).map((choice, i) => (
               <button key={choice} className="quiet" onClick={() => dispatch({ type: "CHOOSE", choice })}>
+                <kbd aria-hidden="true">{i + 1}</kbd>
                 {choice}
               </button>
             ))}
@@ -240,7 +255,13 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
 
         {step === "evidence" && turn && (
           <div className={`verdict ${turn.finding}`}>
-            <h2 className="finding slam">{FINDING_NAMES[turn.finding]}</h2>
+            <div className="decision">
+              <h2 className="finding slam">{FINDING_NAMES[turn.finding]}</h2>
+              <Lecturer name={lecturer}>
+                <p>{turn.reply}</p>
+                {aside && <p>{aside}</p>}
+              </Lecturer>
+            </div>
             <div className="evidence">
               <div className="said slam">
                 <p className="small">You said</p>
@@ -257,14 +278,6 @@ export function Demo({ state, dispatch, onAnswer, limit = 0, paused = false }: P
                 )}
               </div>
             </div>
-            <div className="swing">
-              <Meter value={meter} from={before.meter} caught={caught} />
-              <strong>{delta === 0 ? "no change" : `${delta > 0 ? "+" : ""}${delta}`}</strong>
-            </div>
-            <Lecturer name={lecturer}>
-              <p>{turn.reply}</p>
-              {aside && <p>{aside}</p>}
-            </Lecturer>
             <div className="row">
               <button onClick={() => dispatch({ type: "NEXT" })}>
                 {index + 1 < QUESTIONS ? "Next question" : "See your result"}
