@@ -11,7 +11,7 @@ import { Night } from "./scenes/Night.js";
 import { Result } from "./scenes/Result.js";
 import { Title } from "./scenes/Title.js";
 import { loadSettings, MODES, saveSettings, type Settings as Choice } from "./settings.js";
-import { play } from "./sound.js";
+import { play, setSound } from "./sound.js";
 import { Settings } from "./ui/Settings.js";
 import "./styles.css";
 
@@ -45,12 +45,21 @@ function Game() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [state.scene]);
+  useEffect(() => setSound(settings.sound), [settings.sound]);
+  useEffect(() => {
+    // Captured before the press does anything. Disabled buttons send no click.
+    const pressed = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest("button, input[type=checkbox], input[type=radio], summary")) play("click");
+    };
+    document.addEventListener("click", pressed, true);
+    return () => document.removeEventListener("click", pressed, true);
+  }, []);
   const last = useRef(state);
   useEffect(() => {
     const sound = cue(last.current, state);
     last.current = state;
-    if (sound && settings.sound) play(sound);
-  }, [state, settings.sound]);
+    if (sound) play(sound);
+  }, [state]);
 
   const playSample = () =>
     dispatch({ type: "LOAD_SAMPLE", runId: newRun(), seed: newSeed(), persona: settings.persona, project: SAMPLE_PROJECT, cards: SAMPLE_CARDS });
