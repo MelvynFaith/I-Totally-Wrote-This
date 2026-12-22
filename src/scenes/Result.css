@@ -1,0 +1,2 @@
+.wrote b { font-size: clamp(3rem, 12vw, 5rem); line-height: 1; color: var(--accent); }
+.wrote small { display: block; color: var(--dim); }

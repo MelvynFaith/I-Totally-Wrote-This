@@ -22,5 +22,5 @@ test("disputes clear the replaced score and copied results leave out player and 
     act({ type: "NEXT" });
   }
   expect(state.scene).toBe("result");
-  expect(verdictText(state)).toBe("I Totally Wrote This\n⬜⬜⬜  Grade D · 15/90\nLARP 30/100");
+  expect(verdictText(state)).toBe("I Totally Wrote This\n⬜⬜⬜  Grade D · 15/90\nLARP 30/100\nLecturer's verdict: you wrote 17% of this.\nYou 17% · OpenClown 83%");
 });

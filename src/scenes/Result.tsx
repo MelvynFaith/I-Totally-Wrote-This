@@ -1,11 +1,12 @@
 import { Scorecard, verdictText } from "../ui/Scorecard.js";
 import { useEffect, useState } from "react";
 import { changedCode } from "../../shared/change.js";
-import { FINDING_NAMES } from "../../shared/lines.js";
+import { CLOWN_APOLOGY, FINDING_NAMES } from "../../shared/lines.js";
 import { OpenClownFace } from "../art/OpenClownFace.js";
 import { GradeBadge } from "../art/GradeBadge.js";
 import { challengeText } from "../core/challenge.js";
 import { OUTCOMES, outcome } from "../core/outcome.js";
+import { splitLine, wroteShare } from "../core/share.js";
 import { addRun } from "../core/records.js";
 import type { RunState } from "../core/reducer.js";
 import { codeLink, copyText, grade, headline, studyList, tally } from "../core/result.js";
@@ -14,6 +15,7 @@ import { Burst } from "../ui/Burst.js";
 import { Meter } from "../ui/bits.js";
 import { saveReportCard } from "../ui/reportCard.js";
 import { CodeView } from "../ui/CodeView.js";
+import "./Result.css";
 
 type CopyKind = "study" | "verdict" | "battle";
 const COPY_NAMES: Record<CopyKind, string> = { study: "Study list", verdict: "Verdict", battle: "Larp Battle" };
@@ -30,6 +32,7 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
   const last = top ? Math.max(...top.turn.lines) : 0;
   const letter = grade(turns);
   const { points, meter, caught } = tally(turns);
+  const share = wroteShare(turns);
   const study = studyList(state);
   const lied = card(state.wrongCard);
   const moved = card(changed!.cardId);
@@ -83,6 +86,12 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
           </div>
         ) : (
           <h1>Too much in dispute to grade.</h1>
+        )}
+        {share !== null && (
+          <p className="wrote">
+            Lecturer's verdict: you wrote <b>{share}%</b> of this.
+            <small>{splitLine(share)}</small>
+          </p>
         )}
         {ending && (
           <p className="ending">
@@ -159,6 +168,9 @@ export function Result({ state, onAgain, onTitle }: { state: RunState; onAgain: 
           <p className="small">It would have told you: “{lied.wrongSummary}”</p>
           <p>
             <strong>In fact:</strong> {lied.goodSummary}
+          </p>
+          <p>
+            <strong>OpenClown:</strong> “{CLOWN_APOLOGY}”
           </p>
         </article>
         <article className="card">

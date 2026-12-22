@@ -5,6 +5,7 @@ import { INK } from "../art/pixels.js";
 import { OUTCOMES, outcome } from "../core/outcome.js";
 import type { RunState } from "../core/reducer.js";
 import { grade, tally, turnScore } from "../core/result.js";
+import { splitLine, wroteShare } from "../core/share.js";
 import { rounds } from "./Scorecard.js";
 
 const W = 1200;
@@ -31,6 +32,7 @@ export function drawReportCard(state: RunState): HTMLCanvasElement {
   };
   const letter = grade(state.turns);
   const { points, meter, caught } = tally(state.turns);
+  const share = wroteShare(state.turns);
   const ending = outcome(state.turns);
 
   box(INK.gold, 0, 0, W, H);
@@ -44,6 +46,15 @@ export function drawReportCard(state: RunState): HTMLCanvasElement {
   text(letter ? `GRADE ${letter}` : "UNGRADED", left, 215, 84);
   text(letter ? `${points} of ${MAX_POINTS} points` : "Too much in dispute", left, 262, 30, INK.mist);
   if (ending) text(OUTCOMES[ending].title, left, 318, 38, INK.glow);
+
+  if (share !== null) {
+    text("Lecturer's verdict:", 850, 140, 22, INK.mist);
+    text("you wrote", 850, 168, 22, INK.mist);
+    text(`${share}%`, 850, 240, 80, INK.gold, 190);
+    // The font is still the one the number was drawn in.
+    text("of this.", 860 + Math.min(190, c.measureText(`${share}%`).width), 240, 22, INK.mist);
+    text(splitLine(share), 850, 270, 20, INK.mist);
+  }
 
   rounds(state).forEach((turn, i) => {
     const kept = turn && !turn.disputed ? turn : null;
