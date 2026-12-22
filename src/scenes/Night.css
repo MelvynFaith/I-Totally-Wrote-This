@@ -7,7 +7,7 @@
   padding: .65rem .75rem;
   box-shadow: 0 4px #08070d;
   border: 2px solid var(--edge);
-  font: bold .9rem var(--mono);
+  font: bold 1rem var(--mono);
 }
 .time-labels, .time-slots { display: flex; align-items: center; justify-content: space-between; }
 .time-labels strong { color: var(--accent); }
@@ -19,7 +19,7 @@
 .time-slots .empty { background: var(--edge); box-shadow: none; }
 .time-slots .pending { background: repeating-linear-gradient(-45deg,#932c40 0 4px,var(--bad) 4px 8px); box-shadow: none; }
 .night :is(section,.message,button) { scroll-margin-top: 5rem; }
-.night .cards button span { white-space: nowrap; }
+.night .cards button span { display: block; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
   .time-slots .empty { animation: spend-slot .38s ease-out; }
   .time-labels .spent { animation: spend-cost .34s ease-out; }
@@ -32,13 +32,13 @@
   from { transform: translateY(.4rem) scale(1.2); }
 }
 @media (max-width: 47.99rem) {
-  .night .study-time { padding: .55rem; font-size: .8rem; }
+  .night .study-time { padding: .55rem; font-size: .9375rem; }
   .night .cards { gap: .75rem; }
   .night .cards .card { padding: .8rem; }
   .night .cards p { margin: .25rem 0; }
   .night .cards .row { flex-wrap: nowrap; gap: .5rem; }
-  .night .cards button { font-size: .85rem; padding: .45rem .2rem; }
-  .night .cards button span { display: block; font: .78rem/1.5 var(--mono); }
+  .night .cards button { font-size: 1rem; padding: .45rem .2rem; }
+  .night .cards button span { display: block; font: 1rem/1.5 var(--mono); }
 }
 .night .reply { align-items: flex-start; margin-top: 1rem; }
 .night .reply .clown { margin: 0; width: 2.5rem; }
