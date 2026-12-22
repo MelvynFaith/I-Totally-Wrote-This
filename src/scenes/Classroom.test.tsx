@@ -31,6 +31,10 @@ test("the classroom layout persists through the opening, defence and replay", ()
   act({ type: "START_NIGHT" });
   expect(render(<Night state={state} dispatch={noop} />)).toContain("time-slots");
   act({ type: "GO_TO_DEMO" });
+  const interruption = render(<Night state={state} dispatch={noop} />);
+  expect(interruption).toContain('aria-label="3:00 AM"');
+  expect(interruption).toContain("Your real repo is untouched.");
+  expect(interruption).toContain("what did you do");
   act({ type: "GO_TO_DEMO" });
   expect(render(<Demo state={state} dispatch={noop} onAnswer={noop} />)).toContain('class="demo classroom"');
   for (let i = 0; i < 3; i++) {

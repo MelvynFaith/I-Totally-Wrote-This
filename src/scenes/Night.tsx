@@ -74,14 +74,24 @@ export function Night({ state, dispatch, warn = true }: { state: RunState; dispa
     <main className="night" data-impact={changed && minute === changed.minute ? "change" : undefined}>
       {changed && !seen && (
         <dialog ref={takeover} className="takeover" aria-label="A message from OpenClown" onClose={() => setSeen(true)}>
-          <BedroomNight hour={3} />
-          <OpenClownFace mood="Happy" />
-          <p className="first">hey! you looked tired so I fixed something in {card(changed.cardId).title} :)</p>
-          <p className="second">no need to check it. trust me</p>
-          <span className="small">Only in the game. Your real repo is untouched.</span>
-          <button autoFocus onClick={() => takeover.current?.close()}>
-            what did you do
-          </button>
+          <div className="interruption">
+            <BedroomNight hour={3} />
+            <div className="dispatch">
+              <h2 className="alarm" aria-label="3:00 AM">3<span>:</span>00 <small>AM</small></h2>
+              <div className="clown-note">
+                <div className="sender">
+                  <OpenClownFace mood="Happy" />
+                  <strong>OpenClown</strong>
+                </div>
+                <p className="first">hey! you looked tired so I fixed something in <strong>{card(changed.cardId).title}</strong> :)</p>
+                <p className="second">no need to check it. trust me</p>
+              </div>
+              <button autoFocus onClick={() => takeover.current?.close()}>
+                what did you do <span aria-hidden="true">→</span>
+              </button>
+              <p className="small">Only in the game. Your real repo is untouched.</p>
+            </div>
+          </div>
         </dialog>
       )}
       <header className="wake">

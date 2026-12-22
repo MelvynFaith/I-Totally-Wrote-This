@@ -46,24 +46,138 @@
 .night .reply .small { color: var(--accent); margin-bottom: .35rem; }
 .night summary { padding: .75rem 0; color: var(--dim); cursor: pointer; font-weight: 650; }
 .night summary:hover { color: var(--text); }
-.takeover { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 1rem; border: 0; background: #08070d; color: var(--text); overflow: auto; text-align: center; }
-.takeover[open] { display: flex; flex-direction: column; align-items: center; gap: .75rem; }
-/* Auto margins centre the content without cutting off the top on short screens. */
-.takeover > :first-child { margin-top: auto; }
-.takeover > :last-child { margin-bottom: auto; }
-.takeover > * { flex: none; }
-.takeover .room { width: min(30rem, 100%); height: auto; }
-.takeover .clown { width: 9rem; height: auto; margin: 0; }
-.takeover p { margin: 0; max-width: 30rem; padding: .75rem 1rem; background: var(--panel); border: 2px solid var(--accent); font-size: 1.25rem; }
-@media (prefers-reduced-motion: no-preference) {
-  .takeover .first { animation: arrive .25s .4s backwards; }
-  .takeover .second { animation: arrive .25s 1.8s backwards; }
-}
-@keyframes arrive { from { opacity: 0; transform: translateY(.6rem); } }
 /* One long reply must not stretch the card beside it. */
 .night .cards { align-items: start; }
-@media (max-height: 47rem) {
-  .takeover { gap: .5rem; }
-  .takeover .room { width: min(22rem, 80%); }
-  .takeover .clown { width: 6.5rem; }
+
+/* 3 AM. The laptop and bedside clock occupy the right side of the illustration. */
+.takeover {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0d0c19;
+  color: var(--text);
+  overflow: auto;
+  overscroll-behavior: contain;
 }
+.takeover::backdrop { background: #0d0c19; }
+.interruption {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  padding: clamp(2rem, 6vh, 5rem) clamp(2rem, 7vw, 9rem);
+}
+.interruption .room, .interruption::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.interruption .room {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 90% 60%;
+  border: none;
+  box-shadow: none;
+}
+.interruption::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, #0d0c19 0%, #0d0c19ec 22%, #0d0c19bd 38%, transparent 58%),
+              linear-gradient(0deg, #08070d8c, transparent 32%);
+}
+.takeover .dispatch {
+  width: min(39vw, 35rem);
+  overflow-wrap: anywhere;
+}
+.alarm {
+  margin: 0 0 clamp(2.5rem, 7vh, 5rem);
+  color: var(--accent);
+  font: clamp(4rem, 8vw, 8rem)/1 var(--mono);
+  white-space: nowrap;
+  text-shadow: 0 .05em #985529, 0 .1em #08070d;
+}
+.alarm small { margin-left: -.65em; font: .45em/1 Defence, sans-serif; }
+.clown-note {
+  --gutter: clamp(1.15rem, 2.2vw, 2rem);
+  position: relative;
+  padding: 0 var(--gutter) var(--gutter);
+  background: #1d1b2af5;
+  border: 3px solid #8c84af;
+  box-shadow: inset 0 -5px #12111a, 0 0 0 4px #08070d, 0 9px #08070d;
+}
+.sender {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-top: -2rem;
+  padding-bottom: 1rem;
+  color: #f4ecd8;
+  font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+}
+.sender .clown {
+  width: clamp(4.5rem, 6.5vw, 6.5rem);
+  border: 3px solid #b9b4d6;
+  background: #46406b;
+  box-shadow: 0 4px #08070d;
+}
+.clown-note p {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.65vw, 1.625rem);
+  line-height: 1.45;
+}
+.clown-note p strong { color: var(--accent); }
+.clown-note .second { margin-top: .75rem; color: #c9c3df; }
+.takeover button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: .5rem;
+  margin: 1.75rem 0 0;
+  padding: .75rem 1.25rem;
+  box-shadow: inset 0 3px #ffe298, 0 5px #b0702f, 0 9px #08070d;
+}
+.takeover button span { font: 1.5rem/1 var(--mono); }
+.takeover .small { margin: 1.35rem 0 0; color: #c9c3df; text-shadow: 0 2px #08070d; }
+
+@media (max-width: 54rem), (max-aspect-ratio: 6/5) {
+  .interruption {
+    align-items: flex-end;
+    justify-content: center;
+    padding: clamp(10rem, 35svh, 28rem) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+  }
+  .interruption .room { height: 51%; object-position: 84% 60%; }
+  .interruption::before { background: linear-gradient(transparent 21%, #0d0c19 51%); }
+  .takeover .dispatch { width: min(100%, 32rem); }
+  .alarm { font-size: clamp(3.25rem, 12vw, 5rem); margin-bottom: 3.25rem; }
+  .sender { gap: .75rem; padding-bottom: .75rem; }
+  .takeover .small { line-height: 1.4; }
+}
+@media (max-height: 34rem) and (min-aspect-ratio: 3/2) {
+  .interruption { align-items: center; justify-content: flex-start; padding: 1.25rem 4vw; }
+  .interruption .room { height: 100%; }
+  .interruption::before { background: linear-gradient(90deg, #0d0c19 10%, transparent 70%); }
+  .takeover .dispatch { width: min(50vw, 30rem); }
+  .alarm { font-size: 2.75rem; margin-bottom: 1.5rem; }
+  .sender { margin-top: -1rem; font-size: 1rem; }
+  .sender .clown { width: 3rem; }
+  .clown-note p, .takeover button { font-size: 1rem; }
+  .takeover button { margin-top: 1rem; padding: .5rem 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .takeover[open] .alarm span { animation: alarm-colon 1.2s steps(1) infinite; }
+  .takeover[open] .clown-note { animation: hit .32s .35s backwards; }
+  .takeover[open] .second { animation: arrive .25s 1.6s backwards; }
+  .takeover[open] .room { animation: screen-glow 5s steps(5) infinite; }
+}
+@keyframes alarm-colon { 50% { opacity: .45; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(.6rem); } }
