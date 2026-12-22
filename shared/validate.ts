@@ -23,8 +23,9 @@ function findQuote(quote: unknown, texts: (string | null)[]): string | null {
 const LABEL = /\bclown|\banswer [ABC]\b|\b(current|old|expected|given|correct) answer\b/i;
 const speakable = (value: unknown): value is string => fits(value, 45) && !LABEL.test(value);
 
-/** Praise for an answer that our own reading calls wrong. */
-const PRAISE = /^\W*(correct|right|exactly|yes|true|you're right)\b/i;
+/** Praise for an answer that our own reading calls wrong: as the opening, or a clear verdict anywhere. */
+const PRAISE =
+  /^\W*(correct|right|exactly|yes|yep|yeah|yup|true|great|good|nice|awesome|perfect|bingo|boom|nailed|spot on|love (it|that|this)(?! energy))\b|(?<!\bnot )(?<!n't )\b(you(['\u2019]re| are) right|you nailed|nailed it|you got it)\b/i;
 
 /** Words that approve of the code without saying what it does. */
 const EMPTY_WORDS = new Set(

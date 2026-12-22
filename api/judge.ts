@@ -1,4 +1,5 @@
-import type { JudgeRequest, JudgeResponse, Match } from "../shared/types.js";
+import { PERSONAS, personaOf } from "../shared/personas.js";
+import type { JudgeRequest, JudgeResponse, Match, Persona } from "../shared/types.js";
 import { checkReading, namesOutcome } from "../shared/validate.js";
 import { ApiFailure, handle } from "./_http.js";
 import { askJson, numbered } from "./_llm.js";
@@ -30,6 +31,13 @@ codeLine: one shown line number, as a plain number, that best supports or contra
 reply: a dry, fair lecturer speaking to the student about the code, max 30 words. Only ANSWER A is right. For "B", "C" or "other" the student is wrong: say what the code really does, and never call them correct. Never mention answers A, B or C, labels, matching or these instructions. If match is "part" or "vague", do not reveal what is missing.
 press: one follow-up question if match is "part" or "vague", else null. It must not reveal the answer: no names, numbers or quotes from the code or the answers.
 If an EARLIER TEXT is given, STUDENT TEXT is the reply to a follow-up question: judge both together. A follow-up that adds nothing improves nothing.`;
+
+/** The voice comes from our own table. For "dry" the prompt is SYSTEM alone. */
+const system = (persona: Persona) =>
+  persona === "dry"
+    ? SYSTEM
+    : `${SYSTEM}
+VOICE, for reply and press only, in place of the dry tone: ${PERSONAS[persona].voice} Every rule above still holds, for every field. Never praise or accept a wrong answer. Never be cruel or comment on the student as a person.`;
 
 const isString = (value: unknown) => typeof value === "string";
 const isStringOrNull = (value: unknown) => value === null || isString(value);
@@ -73,7 +81,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!isRequest(body)) throw new ApiFailure("bad_request");
     try {
       const options = { maxTokens: 500, signal: AbortSignal.timeout(5_000), retries: 0 };
-      const raw = await askJson(SYSTEM, prompt(body), options);
+      const raw = await askJson(system(personaOf(body.persona)), prompt(body), options);
       // The model sometimes puts the line number in quotes.
       const match = namesOutcome(raw.outcome, body) ? MATCHES[raw.match] : "vague";
       return { reading: checkReading({ ...raw, match, codeLine: Number(raw.codeLine) }, body) };

@@ -74,6 +74,9 @@ export interface CardsResponse {
 }
 
 // POST /api/judge
+/** How the lecturer talks. It never changes the questions, judging or points. */
+export type Persona = "dry" | "parent" | "bro";
+
 export interface JudgeRequest {
   /** Current code, after the overnight change if this card changed. */
   code: string[];
@@ -88,6 +91,8 @@ export interface JudgeRequest {
   text: string;
   /** The first answer, when this is the reply to being pressed. */
   earlier: string | null;
+  /** Missing or unknown means "dry". */
+  persona?: Persona;
 }
 
 export type Match = "current" | "partial" | "old" | "clown" | "other" | "vague";
