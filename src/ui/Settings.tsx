@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentProps } from "react";
 import { PERSONAS } from "../../shared/personas.js";
 import type { Persona } from "../../shared/types.js";
 import { OUTCOMES } from "../core/outcome.js";
@@ -14,8 +14,22 @@ interface Props {
   onQuit?: () => void;
 }
 
+/** Text on the left, a switch on the right. In a group of radios, turning one on turns the others off. */
+function Toggle({ title, line, ...input }: { title: string; line: string } & ComponentProps<"input">) {
+  return (
+    <label className="toggle">
+      <span>
+        <strong>{title}</strong>
+        <small>{line}</small>
+      </span>
+      <input {...input} />
+    </label>
+  );
+}
+
 export function Settings({ settings, onChange, onOpen, onQuit }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const help = useRef<HTMLDialogElement>(null);
   const [records, setRecords] = useState(loadRecords);
   const open = () => {
     setRecords(loadRecords());
@@ -26,45 +40,75 @@ export function Settings({ settings, onChange, onOpen, onQuit }: Props) {
 
   return (
     <>
-      <button type="button" className="quiet gear" onClick={open}>
-        <span aria-hidden="true">⚙ </span>Settings
-      </button>
-      <dialog ref={dialog} className="settings" aria-labelledby="settings-title" onClose={() => onOpen(false)}>
-        <h2 id="settings-title">Settings</h2>
-        <fieldset>
-          <legend>Mode</legend>
-          {(Object.keys(MODES) as Mode[]).map((mode) => (
-            <label key={mode}>
-              <input type="radio" name="mode" checked={settings.mode === mode} onChange={() => onChange({ ...settings, mode })} />
-              <span>
-                <strong>{MODES[mode].name}:</strong> {MODES[mode].line}
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>Lecturer</legend>
-          {(Object.keys(PERSONAS) as Persona[]).map((persona) => (
-            <label key={persona}>
-              <input type="radio" name="lecturer" checked={settings.persona === persona} onChange={() => onChange({ ...settings, persona })} />
-              <span>
-                <strong>{PERSONAS[persona].name}:</strong> {PERSONAS[persona].description}
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        {onQuit && <p className="small">A new mode or lecturer applies from your next run.</p>}
-        <label>
-          <input type="checkbox" checked={settings.sound} onChange={(e) => onChange({ ...settings, sound: e.target.checked })} />
-          <span>Sound {settings.sound ? "on" : "off"}</span>
-        </label>
-        <h3>How to play</h3>
+      <div className="corner">
+        <button
+          type="button"
+          className="quiet"
+          onClick={() => {
+            onOpen(true);
+            help.current?.showModal();
+          }}
+        >
+          <span aria-hidden="true">? </span>How to play
+        </button>
+        <button type="button" className="quiet" onClick={open}>
+          <span aria-hidden="true">⚙ </span>Settings
+        </button>
+      </div>
+      <dialog ref={help} className="settings" aria-labelledby="help-title" onClose={() => onOpen(false)}>
+        <h2 id="help-title">How to play</h2>
         <ol>
           <li>You have one night. Read your code or ask OpenClown.</li>
           <li>At 3 AM, OpenClown changes one line.</li>
           <li>Answer three questions, then say how sure you are.</li>
           <li>Study what you could not explain.</li>
         </ol>
+        <button type="button" onClick={() => help.current?.close()}>
+          Got it
+        </button>
+      </dialog>
+      <dialog ref={dialog} className="settings" aria-labelledby="settings-title" onClose={() => onOpen(false)}>
+        <h2 id="settings-title">Settings</h2>
+        <fieldset>
+          <legend>Mode</legend>
+          {(Object.keys(MODES) as Mode[]).map((mode) => (
+            <Toggle
+              key={mode}
+              title={MODES[mode].name}
+              line={MODES[mode].line}
+              type="radio"
+              name="mode"
+              checked={settings.mode === mode}
+              onChange={() => onChange({ ...settings, mode })}
+            />
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>Lecturer</legend>
+          {(Object.keys(PERSONAS) as Persona[]).map((persona) => (
+            <Toggle
+              key={persona}
+              title={PERSONAS[persona].name}
+              line={PERSONAS[persona].description}
+              type="radio"
+              name="lecturer"
+              checked={settings.persona === persona}
+              onChange={() => onChange({ ...settings, persona })}
+            />
+          ))}
+        </fieldset>
+        {onQuit && <p className="small">A new mode or lecturer applies from your next run.</p>}
+        <fieldset>
+          <legend>Sound</legend>
+          <Toggle
+            title="Sound effects"
+            line="A ping at 3 AM, and worse when you are caught."
+            type="checkbox"
+            role="switch"
+            checked={settings.sound}
+            onChange={(e) => onChange({ ...settings, sound: e.target.checked })}
+          />
+        </fieldset>
         <h3>Your record</h3>
         <p>
           {records.best ? `Best: Grade ${records.best.grade}, ${records.best.points} points.` : "No graded run yet."} Special
