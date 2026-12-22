@@ -26,6 +26,38 @@ const speakable = (value: unknown): value is string => fits(value, 45) && !LABEL
 /** Praise for an answer that our own reading calls wrong. */
 const PRAISE = /^\W*(correct|right|exactly|yes|true|you're right)\b/i;
 
+/** Words that approve of the code without saying what it does. */
+const EMPTY_WORDS = new Set(
+  (
+    "a an and as at be by do does done for in is it its just of on so that the then this to very well what whatever when will " +
+    "answer code controller function method program says should expected intended supposed normal normally " +
+    "handle handled handles work worked working works run runs correct correctly fine good great nice ok okay " +
+    "proper properly right success successful successfully perfect perfectly"
+  ).split(" "),
+);
+
+/** Whether the AI found an outcome and the player wrote more than approval, so the code can prove them right or wrong. */
+export function namesOutcome(outcome: unknown, request: JudgeRequest): boolean {
+  const said = `${request.text} ${request.earlier ?? ""}`.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return isText(outcome) && said.some((word) => !EMPTY_WORDS.has(word));
+}
+
+const words = (text: string) => text.match(/[\w$]+/g) ?? [];
+
+/** Whether a follow-up question names something only the code or the answers contain. */
+function givesAway(press: string, request: JudgeRequest): boolean {
+  const source = [...request.code, request.currentAnswer, request.oldAnswer, request.clownAnswer].join("\n").toLowerCase();
+  const question = request.question.toLowerCase();
+  const inSource = new Set(words(source));
+  const inQuestion = new Set(words(question));
+  const names = words(press).filter((word) => /\d|_|\$|[a-z][A-Z]|^[A-Z]{2,}$/.test(word));
+  const quoted = [...press.matchAll(/["`\u201c]([^"`\u201d]+)["`\u201d]|(?<!\w)'([^']+)'(?!\w)/g)].map((m) => m[1] ?? m[2]!);
+  return (
+    names.some((name) => inSource.has(name.toLowerCase()) && !inQuestion.has(name.toLowerCase())) ||
+    quoted.some((text) => source.includes(text.toLowerCase()) && !question.includes(text.toLowerCase()))
+  );
+}
+
 /** null means the reading cannot be trusted. An unusable reply becomes "" and an unusable press null. */
 export function checkReading(raw: any, request: JudgeRequest): Reading | null {
   const playerQuote = findQuote(raw?.playerQuote, [request.text, request.earlier]);
@@ -45,7 +77,7 @@ export function checkReading(raw: any, request: JudgeRequest): Reading | null {
     playerQuote,
     codeLine: line,
     reply: mayReply && speakable(raw.reply) ? raw.reply : "",
-    press: canPress && speakable(raw.press) ? raw.press : null,
+    press: canPress && speakable(raw.press) && !givesAway(raw.press, request) ? raw.press : null,
   };
 }
 

@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { extractJson } from "../api/_llm.js";
 import { POST } from "../api/judge.js";
 import type { JudgeRequest } from "../shared/types.js";
-import { checkReading } from "../shared/validate.js";
+import { checkReading, namesOutcome } from "../shared/validate.js";
 
 const request: JudgeRequest = {
   code: ["function fee(total) {", "  if (total >= 50) return 0;", "  return 5;", "}"],
@@ -34,7 +34,7 @@ function fakeAi(content: string, status = 200) {
   return fake;
 }
 /** What the AI itself sends: neutral names for the answers. */
-const spoken = { ...reading, match: "A", compare: "same as A" };
+const spoken = { ...reading, match: "A", compare: "same as A", outcome: "free over fifty" };
 const send = (body: unknown) =>
   POST(new Request("http://localhost/api/judge", { method: "POST", body: JSON.stringify(body) }));
 
@@ -103,6 +103,55 @@ test("a wrong answer is never praised", () => {
   expect(checkReading({ ...reading, match: "clown", reply }, both)?.reply).toBe("");
   expect(checkReading({ ...reading, match: "other", reply }, both)?.reply).toBe("");
   expect(checkReading({ ...reading, reply }, both)?.reply).toBe(reply);
+});
+
+test.each(["0", "two", "blocked", "200", "cuma satu", "it fails", "nothing", "200 OK", "gets 403"])(
+  "short but checkable: %s",
+  (text) => expect(namesOutcome(text, { ...request, text })).toBe(true),
+);
+
+test.each([
+  "it just handles it properly",
+  "it works correctly",
+  "success",
+  "whatever the code says",
+  "it does what it should",
+  "...",
+])("approval is not an outcome: %s", (text) => expect(namesOutcome(text, { ...request, text })).toBe(false));
+
+test("an outcome needs words from the player, from either try", () => {
+  expect(namesOutcome("200", { ...request, text: "it works" })).toBe(false);
+  expect(namesOutcome(null, request)).toBe(false);
+  // The AI may name the outcome in the code's words when the player described it in their own.
+  expect(namesOutcome("ErrRegradeStatus", { ...request, text: "the status one cause it checks that first" })).toBe(true);
+  expect(namesOutcome("blocked", { ...request, text: "it works", earlier: "it gets blocked" })).toBe(true);
+});
+
+test("a reading without an outcome is vague on both tries, whatever the AI decided", async () => {
+  const text = "it just handles it properly";
+  for (const earlier of [null, text]) {
+    for (const outcome of [null, text, "free delivery"]) {
+      fakeAi(JSON.stringify({ ...spoken, playerQuote: text, outcome }));
+      expect((await (await send({ ...request, text, earlier })).json()).reading.match).toBe("vague");
+    }
+  }
+});
+
+test.each([
+  ["a name from the code", "What code does HttpStatus.OK correspond to?", null],
+  ["a number from an answer", "Is it 201 or something else?", null],
+  ["quoted text from the code", "When does it say 'all good'?", null],
+  ["a name the question already uses", "Which HTTP status exactly?", "Which HTTP status exactly?"],
+  ["plain words", "What does the caller's browser receive?", "What does the caller's browser receive?"],
+])("a press with %s", (_name, press, expected) => {
+  const card = {
+    ...request,
+    code: ["return new Reply(HttpStatus.OK, 'all good');"],
+    question: "What HTTP status does the controller return?",
+    currentAnswer: "It returns 200 OK.",
+    oldAnswer: "It returns 201 Created.",
+  };
+  expect(checkReading({ ...reading, codeLine: 10, match: "vague", press }, card)?.press).toBe(expected);
 });
 
 test("the AI's neutral names and quoted line numbers are understood", async () => {
