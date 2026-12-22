@@ -21,6 +21,7 @@ test("the whole sample plays with the AI blocked, with a dispute and a replay", 
   await button(/Read the code/).first().click();
   // Leaving early brings the 3 AM message first and stays in the night.
   await button("Go to the demo").click();
+  await button("what did you do").click();
   await expect(page.getByRole("alert").filter({ hasText: "fixed it" })).toBeVisible();
   await button("Go to the demo").click();
 

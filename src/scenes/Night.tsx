@@ -30,6 +30,13 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
   const openCard = open && card(open.cardId);
   const code = useRef<HTMLElement>(null);
 
+  // The 3 AM takeover. The night is left only for the demo, so this shows once per run.
+  const takeover = useRef<HTMLDialogElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (changed && !seen && !takeover.current?.open) takeover.current?.showModal();
+  }, [changed, seen]);
+
   const alert = useRef<HTMLDivElement>(null);
   const latest = useRef<HTMLDivElement>(null);
   const last = log.at(-1);
@@ -64,6 +71,18 @@ export function Night({ state, dispatch }: { state: RunState; dispatch: Dispatch
 
   return (
     <main className="night" data-impact={changed && minute === changed.minute ? "change" : undefined}>
+      {changed && !seen && (
+        <dialog ref={takeover} className="takeover" aria-label="A message from OpenClown" onClose={() => setSeen(true)}>
+          <BedroomNight hour={3} />
+          <OpenClownFace mood="Happy" />
+          <p className="first">hey! you looked tired so I fixed something in {card(changed.cardId).title} :)</p>
+          <p className="second">no need to check it. trust me</p>
+          <span className="small">Only in the game. Your real repo is untouched.</span>
+          <button autoFocus onClick={() => takeover.current?.close()}>
+            what did you do
+          </button>
+        </dialog>
+      )}
       <header className="wake">
         <BedroomNight hour={minute >= NIGHT_MINUTES ? 5 : changed ? 3 : 1} />
         <div>
